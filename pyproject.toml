@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+license = "MIT"
+license-files = ["LICENSE"]
+name = "renewable-value-chain"
+version = "1.0.0"
+description = "Browser and CLI research tool for U.S. wind and solar capacity and power generation"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{name = "Charlotte Taylor"}]
+dependencies = ["fastapi>=0.115,<1", "pydantic>=2.10,<3", "uvicorn>=0.30,<1"]
+
+[project.optional-dependencies]
+dev = ["httpx>=0.27,<1", "pytest>=8,<10"]
+
+[project.scripts]
+renewable-value-chain = "renewable_value_chain:main"
+renewable-dashboard = "renewable_api:serve"
+
+[tool.setuptools]
+py-modules = ["renewable_value_chain", "renewable_domain", "renewable_eia", "renewable_service", "renewable_api"]
+
+[tool.pytest.ini_options]
+testpaths = ["."]
+python_files = ["test_renewable*.py"]
+markers = ["live: contacts the public EIA endpoints"]

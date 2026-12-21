@@ -111,6 +111,12 @@ def test_api_comparison_and_errors(runtime):
         assert response.status_code==200
         assert response.json()["solar"]["net_summer_capacity_change_gw"]==20
         assert response.json()["solar"]["generation_change_twh"]==60
+        export=client.get("/api/v1/compare.csv?from_year=2024&to_year=2025&offline=true")
+        assert export.status_code==200
+        assert export.headers["x-data-status"]=="offline-cache"
+        assert export.headers["content-type"].startswith("text/csv")
+        assert export.text.splitlines()[1].startswith("2024,2025,20.0,60.0")
+        assert client.get("/api/v1/compare.csv?from_year=2025&to_year=2024").status_code==422
 
 def test_comparison_uses_precision_beyond_display(runtime):
     from renewable_domain import Delivery, compare_years

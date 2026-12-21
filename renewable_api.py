@@ -6,7 +6,7 @@ from fastapi.responses import HTMLResponse, Response
 
 from renewable_domain import Comparison, QueryError, Report
 from renewable_service import DataUnavailable, build_service
-from renewable_value_chain import csv_export
+from renewable_value_chain import comparison_csv, csv_export
 
 
 def render_dashboard(report=None, error=None, start=None, end=None):
@@ -116,6 +116,15 @@ def create_app(service=None):
             raise HTTPException(status_code=422,detail=str(e)) from e
         except DataUnavailable as e:
             raise HTTPException(status_code=503,detail=str(e),headers={"Retry-After":"300"}) from e
+
+    @app.get("/api/v1/compare.csv",response_class=Response)
+    def compare_csv(from_year:int=Query(...,ge=1949,le=2100),
+                    to_year:int=Query(...,ge=1949,le=2100),
+                    offline:bool=False):
+        report=comparison(from_year,to_year,offline)
+        return Response(comparison_csv(report),media_type="text/csv; charset=utf-8",
+                        headers={"Content-Disposition":'attachment; filename="renewable-comparison.csv"',
+                                 "X-Data-Status":report.delivery.status})
 
     @app.get("/",response_class=HTMLResponse,include_in_schema=False)
     def dashboard(from_year:str="",to_year:str=""):

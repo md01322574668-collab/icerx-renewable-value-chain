@@ -1,3 +1,5 @@
+import csv
+import io
 import json
 from pathlib import Path
 import subprocess
@@ -59,3 +61,21 @@ class RenewableTest(unittest.TestCase):
         data=json.loads(proc.stdout)
         self.assertEqual(data["observations"][0]["year"],2025)
         self.assertEqual(data["sources"]["capacity"]["mode"],"local snapshot")
+
+    def test_command_comparison_csv(self):
+        with tempfile.TemporaryDirectory() as directory:
+            g,c=(Path(directory)/n for n in ("generation.csv","capacity.csv"))
+            g.write_bytes(GEN.replace(b"202413,120000",b"202413,0"))
+            c.write_bytes(CAP)
+            proc=subprocess.run([sys.executable,"-m","renewable_value_chain","--compare","2024","2025",
+                "--generation-snapshot",str(g),"--capacity-snapshot",str(c),"--csv"],
+                cwd=ROOT,check=True,capture_output=True,text=True)
+        [row]=csv.DictReader(io.StringIO(proc.stdout))
+        self.assertEqual((row["from_year"],row["to_year"]),("2024","2025"))
+        self.assertEqual(float(row["solar_generation_change_twh"]),180)
+        self.assertEqual(row["solar_generation_change_pct"],"")
+        self.assertEqual(float(row["wind_net_summer_capacity_change_gw"]),10)
+        self.assertEqual(row["data_status"],"snapshot")
+        self.assertIn("T07.02A",row["eia_generation_source"])
+        self.assertIn("T07.07A",row["eia_capacity_source"])
+        self.assertNotIn(directory,proc.stdout)

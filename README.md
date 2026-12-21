@@ -22,6 +22,7 @@ behind a TLS reverse proxy, with a writable cache volume. See [CONTRIBUTING.md](
 ```sh
 renewable-value-chain --years 5
 renewable-value-chain --compare 2024 2025 --json
+renewable-value-chain --compare 2024 2025 --csv > comparison.csv
 renewable-value-chain --from-year 2015 --to-year 2025 --csv > renewables.csv
 renewable-value-chain --offline --year 2025
 ```
@@ -30,6 +31,7 @@ renewable-value-chain --offline --year 2025
 | --- | --- |
 | `GET /api/v1/observations` | `?from_year=2015&to_year=2025`; defaults to latest 5 years |
 | `GET /api/v1/compare` | `?from_year=2024&to_year=2025`; changes in GW, TWh, and percentage points |
+| `GET /api/v1/compare.csv` | Same filters; downloads one CSV row with deltas and EIA provenance |
 | `GET /api/v1/observations.csv` | Same range filters plus provenance columns |
 | `GET /healthz` | Process probe only; does not query EIA |
 
@@ -82,3 +84,5 @@ Sources: [EIA MER Table 7.2a](https://www.eia.gov/totalenergy/data/browser/?tbl=
 See [DATA.md](DATA.md) for units and limitations. Small-scale rooftop solar PV
 is excluded; this is national generation analysis, not plant-level,
 manufacturing, or investment advice.
+
+Comparison CSV includes retrieval time, data status, and both EIA source URLs. A blank percentage change means the starting generation was zero; share changes are in percentage points.

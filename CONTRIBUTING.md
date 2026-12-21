@@ -33,3 +33,15 @@ refresh and should use a single worker or a shared coordination layer if
 upstream volume is a concern. The app has no accounts, admin endpoint, or
 credentials. `/healthz` only reports process health; data routes return 503
 when no acceptable source is available.
+
+## Release checklist
+
+- Run the offline suite before opening a PR. CI tests the declared Python
+  versions on Linux plus Python 3.12 on Windows.
+- Build the source distribution and wheel with `python -m build`.
+  Install the wheel in a clean environment and run `renewable-value-chain --help`
+  outside the checkout. CI checks this on Linux and Windows.
+- When source handling changes, use the manual **Verify** workflow to check
+  the live public source. Do not make pull-request checks depend on that service.
+- Update CHANGELOG.md for user-visible changes. Keep data units and CLI/API
+  compatibility within the current major version.

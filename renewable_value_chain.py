@@ -28,6 +28,26 @@ def csv_export(report):
                         cap.source_url or cap.expected_source_url])
     return output.getvalue()
 
+def comparison_csv(report):
+    """Serialize one year-to-year comparison as one CSV record."""
+    output=io.StringIO(newline="")
+    writer=csv.writer(output,lineterminator="\n")
+    keys=("net_summer_capacity_change_gw","generation_change_twh",
+          "generation_change_pct","generation_share_change_pp")
+    writer.writerow(["from_year","to_year",
+                     *(f"{tech}_{key}" for tech in ("solar","wind") for key in keys),
+                     "wind_and_solar_share_change_pp","data_status","retrieved_utc",
+                     "eia_generation_source","eia_capacity_source"])
+    gen,cap=report.sources.generation,report.sources.capacity
+    when=report.delivery.fetched_utc
+    writer.writerow([report.from_year,report.to_year,
+                     *(getattr(tech,key) for tech in (report.solar,report.wind) for key in keys),
+                     report.wind_and_solar_share_change_pp,report.delivery.status,
+                     when.isoformat() if when else "",gen.source_url or gen.expected_source_url,
+                     cap.source_url or cap.expected_source_url])
+    return output.getvalue()
+
+
 def markdown(report):
     d=report.delivery
     lines=["# U.S. utility-scale wind and solar build-out", "",
@@ -85,8 +105,6 @@ def main():
         p.error("--years must be 1–80")
     if (a.from_year is not None or a.to_year is not None) and (a.year is not None or a.compare is not None or a.years is not None):
         p.error("date bounds cannot be combined with a preset period or comparison")
-    if a.compare and a.csv:
-        p.error("use JSON or Markdown for comparisons")
     if bool(a.generation_snapshot)!=bool(a.capacity_snapshot):
         p.error("provide both snapshots")
     opts=dict(offline=a.offline,refresh=a.refresh,generation_path=a.generation_snapshot,capacity_path=a.capacity_snapshot)
@@ -101,7 +119,7 @@ def main():
     if a.json:
         print(json.dumps(result.model_dump(mode="json"),indent=2,allow_nan=False))
     elif a.csv:
-        print(csv_export(result),end="")
+        print(comparison_csv(result) if a.compare else csv_export(result),end="")
     else:
         print(comparison_markdown(result) if a.compare else markdown(result))
 

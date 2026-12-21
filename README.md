@@ -5,6 +5,8 @@ wind and solar **capacity (GW)** with **annual net electricity output
 (TWh)**. It reads U.S. Energy Information Administration data directly;
 no API key, subscriptions, fabricated results, or bundled datasets.
 
+![Bundled EIA reference in the renewable research terminal, 2021–2025](docs/assets/reference-dashboard.jpg)
+
 ## Start
 
 Requires Python **3.11+**. In a virtual environment:
@@ -86,3 +88,39 @@ is excluded; this is national generation analysis, not plant-level,
 manufacturing, or investment advice.
 
 Comparison CSV includes retrieval time, data status, and both EIA source URLs. A blank percentage change means the starting generation was zero; share changes are in percentage points.
+
+## Renewable research terminal / 可再生能源研究台
+
+```sh
+python -m pip install .
+renewable-dashboard
+```
+
+Open <http://127.0.0.1:8000/>. The default page uses a fixed EIA reference acquired
+on 2026-12-21, with 20 joined annual U.S. utility-scale observations (2006–2025).
+It needs no API key, network, or pre-existing cache after installation. Choose
+“Current service” in the dataset selector to use the original live/cache service.
+The terminal separates observed year-end net summer capability (GW), annual net
+generation (TWh), and generation share (%). The chart plots the share, not capacity.
+The table and CSV share the selected date window.
+
+启动后打开上面的本机地址。默认显示项目内置的 EIA 固定资料，不需要 API Key、
+网络或预先缓存；选择 “Current service” 可查询原有实时/缓存数据。表格区分容量（GW）、
+年发电量（TWh）和发电占比（%）。网页可按年份筛选、查看来源并下载 CSV。
+
+- `GET /api/v1/reference/provenance`: acquisition timestamp, joined year range,
+  original input URLs, sizes, and SHA-256 digests.
+- `GET /api/v1/reference/observations` (and `.csv`): fixed data with optional
+  `from_year` and `to_year`; without bounds the latest five years are selected.
+- `/planning` and `POST /api/v1/planning`: separate hypothetical capacity-to-energy
+  calculator. This is not EIA history, deployment guidance or a production forecast.
+  模型输入由使用者提供，只作敏感性算例；不推断设备商、项目、收益或电网可靠性。
+
+```sh
+renewable-planning --year 2028 --wind-gw 10 --solar-gw 10 --wind-factor-pct 35 --solar-factor-pct 20
+```
+
+The calculation is capacity in GW × calendar hours × factor as a fraction ÷ 1,000,
+yielding TWh. Leap years use 8,784 hours. Existing CLI and `/api/v1/observations`
+and `/api/v1/compare` semantics are unchanged. This is national utility-scale supply
+and output only; it does not measure equipment supply chains or individual assets.

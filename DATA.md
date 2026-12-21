@@ -19,3 +19,19 @@
   be absent. Retrieval time does not imply recency of observations.
 - Test rows are invented numbers solely for offline parser tests. No upstream
   files are redistributed in the repository.
+
+## Bundled reference (terminal default)
+
+`renewable_assets/eia-reference.json` was produced from the two official tables
+acquired on 2026-12-21 at 10:17:41 UTC, using the existing annual aggregation parser
+and retaining the last 20 joined years, 2006–2025. The source response URLs and
+SHA-256/byte counts describe the downloaded source CSVs, not the bundled JSON.
+The source CSVs are not redistributed; the normalized aggregate is. These are
+snapshot observations, not live results, historical revisions, or a claim that
+acquisition time is the observation date. Select the current service to refresh
+from the public EIA endpoints.
+
+To reproduce from the same verified source downloads, run
+`python tools/freeze_reference.py --generation T07.02A.csv --capacity T07.07A.csv --acquired-utc 2026-12-21T10:17:41Z --output eia-reference-check.json`.
+The generator never fetches or overwrites files. Compare the original input hashes
+and the generated JSON before replacing a published reference.

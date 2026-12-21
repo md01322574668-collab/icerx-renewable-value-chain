@@ -1,0 +1,409 @@
+{
+  "acquired_utc": "2026-12-21T10:17:41Z",
+  "generation_input": {
+    "url": "https://www.eia.gov/totalenergy/data/browser/csv.php?tbl=T07.02A",
+    "sha256": "f75f3e7c70c8c2b6c35b5d1cb2990e7fccb28de5347036fb2daeabc2964138f9",
+    "bytes": 1147351
+  },
+  "capacity_input": {
+    "url": "https://www.eia.gov/totalenergy/data/browser/csv.php?tbl=T07.07A",
+    "sha256": "985fc21359664201aa48d2f0a4ce701254091d587488f4cddbec42970ce60507",
+    "bytes": 1018755
+  },
+  "dataset": {
+    "sources": {
+      "generation": {
+        "mode": "live download",
+        "source_url": "https://www.eia.gov/totalenergy/data/browser/csv.php?tbl=T07.02A",
+        "downloaded_utc": "2026-12-21T10:17:41Z"
+      },
+      "capacity": {
+        "mode": "live download",
+        "source_url": "https://www.eia.gov/totalenergy/data/browser/csv.php?tbl=T07.07A",
+        "downloaded_utc": "2026-12-21T10:17:41Z"
+      }
+    },
+    "observations": [
+      {
+        "year": 2006,
+        "total_generation_twh": 4064.702228,
+        "wind_and_solar_generation_share_pct": 0.666638,
+        "solar": {
+          "generation_twh": 0.507706,
+          "generation_share_pct": 0.012491,
+          "generation_yoy_change_pct": -7.739136,
+          "net_summer_capacity_gw": 0.411,
+          "net_summer_capacity_change_gw": 0.0
+        },
+        "wind": {
+          "generation_twh": 26.589137,
+          "generation_share_pct": 0.654147,
+          "generation_yoy_change_pct": 49.2887,
+          "net_summer_capacity_gw": 11.329,
+          "net_summer_capacity_change_gw": 2.623
+        }
+      },
+      {
+        "year": 2007,
+        "total_generation_twh": 4156.744724,
+        "wind_and_solar_generation_share_pct": 0.84349,
+        "solar": {
+          "generation_twh": 0.611793,
+          "generation_share_pct": 0.014718,
+          "generation_yoy_change_pct": 20.501432,
+          "net_summer_capacity_gw": 0.502,
+          "net_summer_capacity_change_gw": 0.091
+        },
+        "wind": {
+          "generation_twh": 34.449927,
+          "generation_share_pct": 0.828772,
+          "generation_yoy_change_pct": 29.563916,
+          "net_summer_capacity_gw": 16.515,
+          "net_summer_capacity_change_gw": 5.186
+        }
+      },
+      {
+        "year": 2008,
+        "total_generation_twh": 4119.38776,
+        "wind_and_solar_generation_share_pct": 1.364946,
+        "solar": {
+          "generation_twh": 0.864315,
+          "generation_share_pct": 0.020982,
+          "generation_yoy_change_pct": 41.275726,
+          "net_summer_capacity_gw": 0.536,
+          "net_summer_capacity_change_gw": 0.034
+        },
+        "wind": {
+          "generation_twh": 55.3631,
+          "generation_share_pct": 1.343964,
+          "generation_yoy_change_pct": 60.706001,
+          "net_summer_capacity_gw": 24.651,
+          "net_summer_capacity_change_gw": 8.136
+        }
+      },
+      {
+        "year": 2009,
+        "total_generation_twh": 3950.330927,
+        "wind_and_solar_generation_share_pct": 1.892938,
+        "solar": {
+          "generation_twh": 0.891179,
+          "generation_share_pct": 0.02256,
+          "generation_yoy_change_pct": 3.108126,
+          "net_summer_capacity_gw": 0.619,
+          "net_summer_capacity_change_gw": 0.083
+        },
+        "wind": {
+          "generation_twh": 73.886132,
+          "generation_share_pct": 1.870378,
+          "generation_yoy_change_pct": 33.457361,
+          "net_summer_capacity_gw": 34.296,
+          "net_summer_capacity_change_gw": 9.645
+        }
+      },
+      {
+        "year": 2010,
+        "total_generation_twh": 4125.0599,
+        "wind_and_solar_generation_share_pct": 2.323952,
+        "solar": {
+          "generation_twh": 1.212182,
+          "generation_share_pct": 0.029386,
+          "generation_yoy_change_pct": 36.020036,
+          "net_summer_capacity_gw": 0.866,
+          "net_summer_capacity_change_gw": 0.247
+        },
+        "wind": {
+          "generation_twh": 94.652246,
+          "generation_share_pct": 2.294567,
+          "generation_yoy_change_pct": 28.105564,
+          "net_summer_capacity_gw": 39.135,
+          "net_summer_capacity_change_gw": 4.839
+        }
+      },
+      {
+        "year": 2011,
+        "total_generation_twh": 4100.140927,
+        "wind_and_solar_generation_share_pct": 2.975368,
+        "solar": {
+          "generation_twh": 1.817696,
+          "generation_share_pct": 0.044333,
+          "generation_yoy_change_pct": 49.9524,
+          "net_summer_capacity_gw": 1.524,
+          "net_summer_capacity_change_gw": 0.658
+        },
+        "wind": {
+          "generation_twh": 120.176599,
+          "generation_share_pct": 2.931036,
+          "generation_yoy_change_pct": 26.966453,
+          "net_summer_capacity_gw": 45.676,
+          "net_summer_capacity_change_gw": 6.541
+        }
+      },
+      {
+        "year": 2012,
+        "total_generation_twh": 4047.765267,
+        "wind_and_solar_generation_share_pct": 3.58589,
+        "solar": {
+          "generation_twh": 4.326675,
+          "generation_share_pct": 0.10689,
+          "generation_yoy_change_pct": 138.030727,
+          "net_summer_capacity_gw": 3.17,
+          "net_summer_capacity_change_gw": 1.646
+        },
+        "wind": {
+          "generation_twh": 140.821715,
+          "generation_share_pct": 3.478999,
+          "generation_yoy_change_pct": 17.178982,
+          "net_summer_capacity_gw": 59.075,
+          "net_summer_capacity_change_gw": 13.399
+        }
+      },
+      {
+        "year": 2013,
+        "total_generation_twh": 4065.964068,
+        "wind_and_solar_generation_share_pct": 4.350146,
+        "solar": {
+          "generation_twh": 9.03562,
+          "generation_share_pct": 0.222226,
+          "generation_yoy_change_pct": 108.835191,
+          "net_summer_capacity_gw": 6.623,
+          "net_summer_capacity_change_gw": 3.453
+        },
+        "wind": {
+          "generation_twh": 167.839745,
+          "generation_share_pct": 4.12792,
+          "generation_yoy_change_pct": 19.185983,
+          "net_summer_capacity_gw": 59.973,
+          "net_summer_capacity_change_gw": 0.898
+        }
+      },
+      {
+        "year": 2014,
+        "total_generation_twh": 4093.564143,
+        "wind_and_solar_generation_share_pct": 4.869749,
+        "solar": {
+          "generation_twh": 17.691031,
+          "generation_share_pct": 0.432167,
+          "generation_yoy_change_pct": 95.792109,
+          "net_summer_capacity_gw": 10.323,
+          "net_summer_capacity_change_gw": 3.7
+        },
+        "wind": {
+          "generation_twh": 181.655282,
+          "generation_share_pct": 4.437582,
+          "generation_yoy_change_pct": 8.231386,
+          "net_summer_capacity_gw": 64.232,
+          "net_summer_capacity_change_gw": 4.259
+        }
+      },
+      {
+        "year": 2015,
+        "total_generation_twh": 4078.713773,
+        "wind_and_solar_generation_share_pct": 5.286261,
+        "solar": {
+          "generation_twh": 24.892904,
+          "generation_share_pct": 0.610313,
+          "generation_yoy_change_pct": 40.709176,
+          "net_summer_capacity_gw": 13.663,
+          "net_summer_capacity_change_gw": 3.34
+        },
+        "wind": {
+          "generation_twh": 190.718548,
+          "generation_share_pct": 4.675948,
+          "generation_yoy_change_pct": 4.989266,
+          "net_summer_capacity_gw": 72.573,
+          "net_summer_capacity_change_gw": 8.341
+        }
+      },
+      {
+        "year": 2016,
+        "total_generation_twh": 4077.573801,
+        "wind_and_solar_generation_share_pct": 6.451059,
+        "solar": {
+          "generation_twh": 36.054121,
+          "generation_share_pct": 0.884205,
+          "generation_yoy_change_pct": 44.836942,
+          "net_summer_capacity_gw": 21.951,
+          "net_summer_capacity_change_gw": 8.288
+        },
+        "wind": {
+          "generation_twh": 226.992562,
+          "generation_share_pct": 5.566854,
+          "generation_yoy_change_pct": 19.019657,
+          "net_summer_capacity_gw": 81.287,
+          "net_summer_capacity_change_gw": 8.714
+        }
+      },
+      {
+        "year": 2017,
+        "total_generation_twh": 4035.442895,
+        "wind_and_solar_generation_share_pct": 7.622201,
+        "solar": {
+          "generation_twh": 53.286865,
+          "generation_share_pct": 1.320471,
+          "generation_yoy_change_pct": 47.796877,
+          "net_summer_capacity_gw": 26.967,
+          "net_summer_capacity_change_gw": 5.016
+        },
+        "wind": {
+          "generation_twh": 254.302695,
+          "generation_share_pct": 6.301729,
+          "generation_yoy_change_pct": 12.03129,
+          "net_summer_capacity_gw": 87.598,
+          "net_summer_capacity_change_gw": 6.311
+        }
+      },
+      {
+        "year": 2018,
+        "total_generation_twh": 4180.987703,
+        "wind_and_solar_generation_share_pct": 8.048165,
+        "solar": {
+          "generation_twh": 63.825315,
+          "generation_share_pct": 1.526561,
+          "generation_yoy_change_pct": 19.776825,
+          "net_summer_capacity_gw": 31.878,
+          "net_summer_capacity_change_gw": 4.911
+        },
+        "wind": {
+          "generation_twh": 272.667454,
+          "generation_share_pct": 6.521604,
+          "generation_yoy_change_pct": 7.221614,
+          "net_summer_capacity_gw": 94.418,
+          "net_summer_capacity_change_gw": 6.82
+        }
+      },
+      {
+        "year": 2019,
+        "total_generation_twh": 4130.57388,
+        "wind_and_solar_generation_share_pct": 8.904799,
+        "solar": {
+          "generation_twh": 71.936822,
+          "generation_share_pct": 1.74157,
+          "generation_yoy_change_pct": 12.708918,
+          "net_summer_capacity_gw": 37.468,
+          "net_summer_capacity_change_gw": 5.59
+        },
+        "wind": {
+          "generation_twh": 295.882484,
+          "generation_share_pct": 7.163229,
+          "generation_yoy_change_pct": 8.514045,
+          "net_summer_capacity_gw": 103.571,
+          "net_summer_capacity_change_gw": 9.153
+        }
+      },
+      {
+        "year": 2020,
+        "total_generation_twh": 4009.766846,
+        "wind_and_solar_generation_share_pct": 10.652409,
+        "solar": {
+          "generation_twh": 89.198715,
+          "generation_share_pct": 2.224536,
+          "generation_yoy_change_pct": 23.995907,
+          "net_summer_capacity_gw": 48.054,
+          "net_summer_capacity_change_gw": 10.586
+        },
+        "wind": {
+          "generation_twh": 337.938049,
+          "generation_share_pct": 8.427873,
+          "generation_yoy_change_pct": 14.213604,
+          "net_summer_capacity_gw": 118.379,
+          "net_summer_capacity_change_gw": 14.808
+        }
+      },
+      {
+        "year": 2021,
+        "total_generation_twh": 4109.69939,
+        "wind_and_solar_generation_share_pct": 12.007083,
+        "solar": {
+          "generation_twh": 115.258248,
+          "generation_share_pct": 2.804542,
+          "generation_yoy_change_pct": 29.215144,
+          "net_summer_capacity_gw": 61.55,
+          "net_summer_capacity_change_gw": 13.496
+        },
+        "wind": {
+          "generation_twh": 378.196775,
+          "generation_share_pct": 9.202541,
+          "generation_yoy_change_pct": 11.913049,
+          "net_summer_capacity_gw": 132.753,
+          "net_summer_capacity_change_gw": 14.374
+        }
+      },
+      {
+        "year": 2022,
+        "total_generation_twh": 4230.667564,
+        "wind_and_solar_generation_share_pct": 13.664256,
+        "solar": {
+          "generation_twh": 143.791888,
+          "generation_share_pct": 3.398799,
+          "generation_yoy_change_pct": 24.756267,
+          "net_summer_capacity_gw": 72.866,
+          "net_summer_capacity_change_gw": 11.316
+        },
+        "wind": {
+          "generation_twh": 434.297358,
+          "generation_share_pct": 10.265457,
+          "generation_yoy_change_pct": 14.833702,
+          "net_summer_capacity_gw": 141.402,
+          "net_summer_capacity_change_gw": 8.649
+        }
+      },
+      {
+        "year": 2023,
+        "total_generation_twh": 4183.270479,
+        "wind_and_solar_generation_share_pct": 14.024235,
+        "solar": {
+          "generation_twh": 165.530349,
+          "generation_share_pct": 3.95696,
+          "generation_yoy_change_pct": 15.118002,
+          "net_summer_capacity_gw": 92.008,
+          "net_summer_capacity_change_gw": 19.142
+        },
+        "wind": {
+          "generation_twh": 421.141335,
+          "generation_share_pct": 10.067275,
+          "generation_yoy_change_pct": -3.029266,
+          "net_summer_capacity_gw": 147.445,
+          "net_summer_capacity_change_gw": 6.043
+        }
+      },
+      {
+        "year": 2024,
+        "total_generation_twh": 4308.634298,
+        "wind_and_solar_generation_share_pct": 15.590515,
+        "solar": {
+          "generation_twh": 219.833913,
+          "generation_share_pct": 5.102172,
+          "generation_yoy_change_pct": 32.805805,
+          "net_summer_capacity_gw": 123.452,
+          "net_summer_capacity_change_gw": 31.444
+        },
+        "wind": {
+          "generation_twh": 451.904357,
+          "generation_share_pct": 10.488343,
+          "generation_yoy_change_pct": 7.304679,
+          "net_summer_capacity_gw": 152.097,
+          "net_summer_capacity_change_gw": 4.652
+        }
+      },
+      {
+        "year": 2025,
+        "total_generation_twh": 4429.501604,
+        "wind_and_solar_generation_share_pct": 17.159086,
+        "solar": {
+          "generation_twh": 295.671383,
+          "generation_share_pct": 6.675049,
+          "generation_yoy_change_pct": 34.497621,
+          "net_summer_capacity_gw": 153.35,
+          "net_summer_capacity_change_gw": 29.898
+        },
+        "wind": {
+          "generation_twh": 464.39061,
+          "generation_share_pct": 10.484038,
+          "generation_yoy_change_pct": 2.76303,
+          "net_summer_capacity_gw": 159.032,
+          "net_summer_capacity_change_gw": 6.935
+        }
+      }
+    ]
+  }
+}

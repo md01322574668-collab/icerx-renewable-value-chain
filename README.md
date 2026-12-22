@@ -39,7 +39,7 @@ icerx-renewable simulate --load-mw 500
 icerx-renewable serve
 ```
 
-Open **http://127.0.0.1:8000/workbench/**. The dated reference is available offline after installation and requires neither an account nor an API key. Explicit live mode may require network access; optional model integrations require your own configuration.
+Open `http://127.0.0.1:8000/workbench/`. The dated reference is available offline after installation and requires neither an account nor an API key. Explicit live mode may require network access; optional model integrations require your own configuration.
 
 ## Research workflow
 
@@ -121,4 +121,6 @@ icerx-renewable simulate --load-mw 500
 icerx-renewable serve
 ```
 
-本地访问 **http://127.0.0.1:8000/workbench/**；更多参数见[使用文档](docs/usage.md)，统计口径与许可证见[数据文档](DATA.md)。旧版 CLI 和 API v1 入口继续保留。可选完整能力安装：`python -m pip install ".[all]"`。
+本地访问：`http://127.0.0.1:8000/workbench/`。
+
+更多参数见 [使用文档](docs/usage.md)，统计口径与许可证见 [数据文档](DATA.md)。旧版 CLI 和 API v1 入口继续保留。可选完整能力安装：`python -m pip install ".[all]"`。

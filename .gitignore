@@ -10,3 +10,9 @@ out/
 .pytest_cache/
 .coverage
 eia-annual-v1.json
+.ruff_cache/
+.mypy_cache/
+.hypothesis/
+web/node_modules/
+web/dist/
+*.lock.tmp

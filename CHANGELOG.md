@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.0.0
+
+- Introduce the packaged renewable research domain, source adapters and provenance-aware observation and comparison contracts.
+- Add a deterministic scenario laboratory and claim auditing, bounded research tools and optional MCP/agent integration.
+- Add a modern static-capable research workbench and keep the v1 console commands and HTTP contracts.
+- Strengthen cache coordination and transport validation; extend test and build verification.
+- Separate the product documentation, data methodology and release history.
+
 
 ## 2.0.0 (source update)
 

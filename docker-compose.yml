@@ -1,0 +1,13 @@
+services:
+  research:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      ICERX_RENEWABLE_CACHE_DIR: /home/researcher/.cache/icerx/renewable
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - renewable-cache:/home/researcher/.cache/icerx/renewable
+volumes:
+  renewable-cache:

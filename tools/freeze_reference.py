@@ -1,12 +1,11 @@
 """Regenerate the bundled reference from an explicitly dated EIA CSV pair."""
-from argparse import ArgumentParser
-from datetime import datetime, timezone
-from hashlib import sha256
-import json
-from pathlib import Path
-import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import json
+from argparse import ArgumentParser
+from datetime import UTC, datetime
+from hashlib import sha256
+from pathlib import Path
+
 from renewable_domain import analyze
 from renewable_eia import CAP_URL, GEN_URL, LIMIT
 from renewable_reference import Reference
@@ -29,21 +28,24 @@ def main():
     args = parser.parse_args()
     try:
         acquired = datetime.fromisoformat(args.acquired_utc)
-        if acquired.tzinfo is None or acquired.utcoffset() != timezone.utc.utcoffset(acquired):
+        if acquired.tzinfo is None or acquired.utcoffset() != UTC.utcoffset(acquired):
             raise ValueError("Acquisition time must explicitly use UTC")
         acquired = acquired.isoformat().replace("+00:00", "Z")
         rows = [read_source(args.generation), read_source(args.capacity)]
+
         def info(url, raw):
-            return {"url":url, "sha256":sha256(raw).hexdigest(), "bytes":len(raw)}
+            return {"url": url, "sha256": sha256(raw).hexdigest(), "bytes": len(raw)}
+
         def source(url):
-            return {"mode":"live download", "source_url":url, "downloaded_utc":acquired}
+            return {"mode": "live download", "source_url": url, "downloaded_utc": acquired}
+
         payload = {
-            "acquired_utc":acquired,
-            "generation_input":info(GEN_URL, rows[0]),
-            "capacity_input":info(CAP_URL, rows[1]),
-            "dataset":{
-                "sources":{"generation":source(GEN_URL),"capacity":source(CAP_URL)},
-                "observations":analyze(*rows, years=20),
+            "acquired_utc": acquired,
+            "generation_input": info(GEN_URL, rows[0]),
+            "capacity_input": info(CAP_URL, rows[1]),
+            "dataset": {
+                "sources": {"generation": source(GEN_URL), "capacity": source(CAP_URL)},
+                "observations": analyze(*rows, years=20),
             },
         }
         Reference.model_validate(payload)

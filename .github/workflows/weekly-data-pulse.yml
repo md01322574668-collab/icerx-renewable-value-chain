@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: '0 2 * * 1'
   workflow_dispatch:
+    inputs:
+      create_draft:
+        description: Create a draft source-review PR only when verified observations change
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -25,12 +30,59 @@ jobs:
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
       - run: uv sync --locked
       - name: Check and validate official sources without overwriting the reference
-        run: uv run --no-sync python scripts/data_pulse.py --output "$RUNNER_TEMP/pulse/report.json"
+        run: uv run --no-sync python scripts/data_pulse.py --output "$RUNNER_TEMP/pulse/report.json" --candidate-dir "$RUNNER_TEMP/pulse/candidates"
       - name: Keep only bounded validation metadata for maintainer review
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: source-pulse
-          path: ${{ runner.temp }}/pulse/report.json
+          path: ${{ runner.temp }}/pulse/
           if-no-files-found: error
           retention-days: 7
+
+  draft-review:
+    if: github.event_name == 'workflow_dispatch' && inputs.create_draft && github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: true
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: source-pulse
+          path: ${{ runner.temp }}/source-review
+      - name: Propose verified normalized candidates only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git ls-remote --exit-code origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          out="$RUNNER_TEMP/source-review"
+          python - "$out/report.json" <<'PYTHON'
+          import json,sys
+          r=json.load(open(sys.argv[1]))
+          assert set(r["sources"]) == {"eia_mer","ember"}
+          assert all(x["status"] in {"unchanged-observations","validated-change"} for x in r["sources"].values())
+          PYTHON
+          branch="data-review/$GITHUB_RUN_ID"
+          test -z "$(git ls-remote --refs origin "refs/heads/$branch")"
+          if test -f "$out/candidates/eia-reference.json"; then
+            cp "$out/candidates/eia-reference.json" src/renewable_assets/eia-reference.json
+            git add src/renewable_assets/eia-reference.json
+          fi
+          if test -f "$out/candidates/ember-reference.json"; then
+            cp "$out/candidates/ember-reference.json" src/icerx_renewable/assets/ember-reference.json
+            git add src/icerx_renewable/assets/ember-reference.json
+          fi
+          if git diff --cached --quiet; then echo "No candidate changes"; exit 0; fi
+          git -c user.name="icerx source review" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Propose validated source observations"
+          git push origin "HEAD:refs/heads/$branch"
+          gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" --draft \
+            --title "Review source observations ($GITHUB_RUN_ID)" \
+            --body-file "$out/report.json"

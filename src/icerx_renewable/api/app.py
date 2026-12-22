@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
+from icerx_renewable import __version__
 from icerx_renewable.compat.api import create_app as legacy_app
 
 from .v2_routes import router
@@ -13,7 +14,7 @@ from .v2_routes import router
 
 def create_app(*, mcp_enabled: bool = False) -> FastAPI:
     web = Path(__file__).resolve().parents[1] / "assets" / "web_dist"
-    app = FastAPI(title="icerx Renewable Value Chain", version="4.0.0")
+    app = FastAPI(title="icerx Renewable Value Chain", version=__version__)
     legacy_app(app=app, dashboard_path="/legacy" if web.is_dir() else "/")
     app.include_router(router)
     if web.is_dir():

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import re
 from decimal import Decimal
 from typing import Any
@@ -9,7 +10,7 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field
 
 from .analyst import CitedBrief, CitedClaim, observation_evidence, verify_brief
-from .runtime import model_brief
+from .runtime import async_model_brief
 
 _REGIONS = {
     "US": r"\b(?:US|USA|United States|U\.S\.)\b|美国",
@@ -134,7 +135,7 @@ def _scenario_evidence(envelope: dict[str, Any], start: int) -> list[dict[str, A
     return output
 
 
-def research(question: str, *, mode: str = "deterministic", model: Any = None) -> dict[str, Any]:
+async def async_research(question: str, *, mode: str = "deterministic", model: Any = None) -> dict[str, Any]:
     """Review actual source evidence through explicit bounded roles.
 
     Model mode is an optional, operator-configured BYOK path. No model is called
@@ -146,12 +147,14 @@ def research(question: str, *, mode: str = "deterministic", model: Any = None) -
         raise ValueError("Model argument is only accepted for explicit model mode.")
     plan = plan_question(question)
     from ..domain import scenarios
-    from ..services.observatory import value_chain
+    from ..services.observatory import async_value_chain
 
     evidence: list[dict[str, Any]] = []
     unavailable_by_region: dict[str, list[int]] = {}
     for region in plan.regions:
-        observation = value_chain(region=region, source="ember" if len(plan.regions) > 1 else "reference")
+        observation = await async_value_chain(
+            region=region, source="ember" if len(plan.regions) > 1 else "reference"
+        )
         selected = observation_evidence(observation, plan.years)
         if len(plan.regions) > 1:
             # A bounded same-edition panel of key observed metrics.
@@ -175,7 +178,7 @@ def research(question: str, *, mode: str = "deterministic", model: Any = None) -
     narrative = ""
     if evidence:
         brief = (
-            model_brief(evidence, model=model)
+            await async_model_brief(evidence, model=model)
             if mode == "model"
             else CitedBrief(
                 claims=[
@@ -232,3 +235,12 @@ def research(question: str, *, mode: str = "deterministic", model: Any = None) -
         "unavailable_by_region": unavailable_by_region,
         "report": "\n\n".join(report),
     }
+
+
+def research(question: str, *, mode: str = "deterministic", model: Any = None) -> dict[str, Any]:
+    """Synchronous CLI compatibility; async clients should await async_research."""
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return asyncio.run(async_research(question, mode=mode, model=model))
+    raise ValueError("A running event loop requires await async_research(...).")

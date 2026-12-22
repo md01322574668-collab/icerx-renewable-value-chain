@@ -1,5 +1,5 @@
 import { EChartBox } from './components/EChartBox'
-import { t } from './i18n'
+import { useLocale } from './i18n'
 import React, { useEffect, useState } from 'react'
 import { type Envelope, fetchEnvelope } from './model'
 import { getEmber, rowMetrics, type EmberReference, type EmberRow } from './ember'
@@ -19,6 +19,7 @@ export function useEmber() {
   return { data, error }
 }
 export function EmberAttribution({ data }: { data: EmberReference }) {
+  const { t } = useLocale()
   return (
     <>
       <div className="source-attribution">
@@ -33,6 +34,7 @@ export function EmberAttribution({ data }: { data: EmberReference }) {
   )
 }
 function EmberChart({ data, year, onSelect }: { data: EmberRow[]; year: number; onSelect: (v: number) => void }) {
+  const { t } = useLocale()
   return (
     <EChartBox
       label={t('Ember all-sector annual solar and wind generation in TWh') + ' · ' + year}
@@ -64,6 +66,7 @@ function EmberChart({ data, year, onSelect }: { data: EmberRow[]; year: number; 
   )
 }
 export function EmberPulse({ mode }: { mode: Mode }) {
+  const { t } = useLocale()
   const { data, error } = useEmber(),
     [region, setRegion] = useState('US'),
     [year, setYear] = useState(2025)

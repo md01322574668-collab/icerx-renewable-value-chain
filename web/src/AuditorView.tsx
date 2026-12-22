@@ -1,11 +1,12 @@
 import { ClaimForm } from './components/ClaimForm'
 import { AuditCard } from './components/AuditCard'
-import { t } from './i18n'
+import { useLocale } from './i18n'
 import React, { useEffect, useState } from 'react'
 import { type Source, type AuditClaim, type AuditResult, auditClaim, auditRows, auditMetrics } from './model'
 import { getEmber } from './ember'
 import { base, rows, type Mode, Panel, SourceList } from './shared'
 export function Audit({ mode }: { mode: Mode }) {
+  const { t } = useLocale()
   const [claim, setClaim] = useState<AuditClaim>({
       region: 'US',
       year: 2025,
@@ -17,6 +18,7 @@ export function Audit({ mode }: { mode: Mode }) {
     [result, setResult] = useState<AuditResult | null>(null),
     [sources, setSources] = useState<Source[]>(base.sources),
     [entry, setEntry] = useState<'structured' | 'text'>('structured'),
+    [extractionMode, setExtractionMode] = useState<'deterministic' | 'model'>('deterministic'),
     [raw, setRaw] = useState(''),
     [err, setErr] = useState(''),
     [status, setStatus] = useState(''),
@@ -30,6 +32,7 @@ export function Audit({ mode }: { mode: Mode }) {
     setResult(null)
     setErr('')
     setEntry('structured')
+    setExtractionMode('deterministic')
   }, [mode])
   const chooseSample = (type: 'unit' | 'match' | 'scope') => {
     setClaim({
@@ -78,7 +81,9 @@ export function Audit({ mode }: { mode: Mode }) {
         redirect: 'error',
         signal: AbortSignal.timeout(12000),
         body: JSON.stringify(
-          entry === 'structured' ? Object.fromEntries(Object.entries(claim).filter(([k, v]) => k !== 'scope' || v !== '')) : { claim_text: raw },
+          entry === 'structured'
+            ? Object.fromEntries(Object.entries(claim).filter(([k, v]) => k !== 'scope' || v !== ''))
+            : { claim_text: raw, extraction_mode: extractionMode },
         ),
       })
       if (!response.ok) throw new Error(`Audit API returned HTTP ${response.status}. No offline answer substituted.`)
@@ -127,9 +132,19 @@ export function Audit({ mode }: { mode: Mode }) {
         />
 
         <div className="stack">
+          {mode === 'connected' && entry === 'text' && (
+            <label>
+              {t('Claim extraction')}{' '}
+              <select value={extractionMode} onChange={(e) => setExtractionMode(e.target.value === 'model' ? 'model' : 'deterministic')}>
+                <option value="deterministic">{t('Deterministic')}</option>
+                <option value="model">{t('Model-assisted (BYOK)')}</option>
+              </select>
+              <small>{t('Model mode uses the operator-configured provider only when explicitly selected.')}</small>
+            </label>
+          )}
           {err && (
             <div role="alert" className="notice error">
-              {err}
+              {t(err)}
             </div>
           )}
           <AuditCard result={result} sources={sources} status={status} setStatus={setStatus} setErr={setErr} />

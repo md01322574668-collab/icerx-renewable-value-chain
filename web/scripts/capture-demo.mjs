@@ -22,7 +22,7 @@ try{
  browser=await chromium.launch({executablePath:exe,args:['--no-sandbox',...(exe==='/tmp/chromium'?['--no-zygote','--single-process','--disable-gpu']:[])],headless:true})
  const page=await browser.newPage({viewport:{width:1360,height:880},deviceScaleFactor:1})
  await page.goto(`http://127.0.0.1:${server.address().port}/demo/`);await page.getByRole('heading',{name:'Renewable value-chain pulse'}).waitFor();
- await page.screenshot({path:screenshot})
+ await page.locator('canvas').first().waitFor();await page.waitForTimeout(500);await page.screenshot({path:screenshot})
  let n=0;const frame=async()=>{await page.waitForTimeout(150);await page.screenshot({path:resolve(frames,'frame-'+String(n++).padStart(2,'0')+'.png')})}
  await page.getByRole('button',{name:/Claim auditor/}).click();await frame();await frame()
  await page.getByRole('button',{name:'Audit claim'}).click();await frame();await frame()
@@ -32,7 +32,7 @@ try{
  await page.getByRole('button',{name:/Compare editions/}).click();await frame()
  await page.getByRole('button',{name:'Global Ember',exact:true}).click();await page.getByRole('heading',{name:'Global comparison lab'}).waitFor();await frame();await frame()
  await page.getByRole('button',{name:/AI & BESS sandbox/}).click();await frame()
- await page.getByLabel('Continuous IT / campus load').focus();await page.keyboard.press('ArrowRight');await page.keyboard.press('ArrowRight');await frame();await frame()
- await page.getByRole('button',{name:/Claim auditor/}).click();await page.getByRole('button',{name:/Example · verified/}).click();await page.getByRole('button',{name:'Audit claim'}).click();await frame()
+ await page.getByLabel('Continuous IT / campus load').focus();await page.keyboard.press('ArrowRight');await page.keyboard.press('ArrowRight');await frame()
+ await page.getByRole('button',{name:/Research desk/}).click();await page.getByRole('button',{name:'Global 2025 wind and solar generation share and emissions intensity'}).click();await page.getByRole('button',{name:'Run frozen example'}).click();await page.getByText('Frozen preset: Global 2025',{exact:false}).waitFor();await frame();await frame()
  console.log('Actual screenshots captured:',n,frames)
 }finally{if(browser)await browser.close();server.close()}

@@ -6,6 +6,8 @@ import json
 from contextlib import asynccontextmanager
 from typing import Any
 
+from icerx_renewable import __version__
+
 
 def create_server() -> Any:
     """Create a server instance only when requested; no global I/O or sessions."""
@@ -17,13 +19,13 @@ def create_server() -> Any:
             "The native server requires the optional mcp extra (official MCP SDK 2.x)."
         ) from None
     from ..agents.auditor import audit
-    from ..agents.workflow import research
+    from ..agents.workflow import async_research
     from ..domain import scenarios
     from ..services.observatory import compare, value_chain
 
     server = MCPServer(
         "icerx-renewable-value-chain",
-        version="4.0.0",
+        version=__version__,
         instructions="Read-only, source-bound renewable observations and hypothetical planning. No external model calls, arbitrary files, arbitrary URLs, trades, or guaranteed supply predictions.",
     )
     hints = ToolAnnotations(
@@ -85,9 +87,9 @@ def create_server() -> Any:
         return audit(claim_text, region=region, year=year, metric=metric, value=value, unit=unit, scope=scope)
 
     @server.tool(annotations=hints)
-    def research_renewable(question: str) -> dict[str, Any]:
+    async def research_renewable(question: str) -> dict[str, Any]:
         """Run the offline planner/analyst/modeler/auditor pipeline, without an LLM."""
-        return research(question)
+        return await async_research(question)
 
     @server.tool(annotations=hints)
     def run_sensitivity_analysis(trials: int = 200, seed: int = 42) -> dict[str, Any]:

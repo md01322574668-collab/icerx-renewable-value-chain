@@ -5,13 +5,19 @@ import { Compare } from './CompareView'
 import { Sandbox } from './SandboxView'
 import { Audit } from './AuditorView'
 import { ResearchView } from './ResearchView'
-import { setLocale, t } from './i18n'
+import { LocaleProvider, useLocale } from './i18n'
 export function App() {
+  return (
+    <LocaleProvider>
+      <Workbench />
+    </LocaleProvider>
+  )
+}
+function Workbench() {
   const [view, setView] = useState<View>('pulse'),
     [mode, setMode] = useState<Mode>('offline')
-  const [lang, setLang] = useState(false)
-  setLocale(lang ? 'zh' : 'en')
-  document.documentElement.lang = lang ? 'zh-CN' : 'en'
+  const { locale, t, setLocale } = useLocale()
+  const lang = locale === 'zh'
   return (
     <div className="app">
       <aside className="sidebar">
@@ -53,7 +59,7 @@ export function App() {
             <p>{t('Observed data ≠ assumed scenarios')}</p>
           </div>
         </div>
-        <div className="version">{t('RESEARCH TERMINAL · V4.0')}</div>
+        <div className="version">{t('RESEARCH TERMINAL · V4.1')}</div>
       </aside>
       <main>
         <header className="header">
@@ -72,14 +78,14 @@ export function App() {
               </button>
               <button
                 disabled={!supportedConnected}
-                title={supportedConnected ? 'Use the local API explicitly' : 'Connected API is available in self-hosted /workbench/ only'}
+                title={t(supportedConnected ? 'Use the local API explicitly' : 'Connected API is available in self-hosted /workbench/ only')}
                 className={mode === 'connected' ? 'selected' : ''}
                 onClick={() => setMode('connected')}
               >
                 {t('Connected')}
               </button>
             </div>
-            <button className="lang" onClick={() => setLang((x) => !x)} aria-expanded={lang}>
+            <button className="lang" onClick={() => setLocale(lang ? 'en' : 'zh')} aria-expanded={lang}>
               {lang ? 'EN' : '中文'}
             </button>
           </div>

@@ -154,6 +154,12 @@ Corresponding REST endpoints include `GET /api/v2/planned-capacity`, `GET /api/v
 
 `POST /api/v2/research` accepts up to four regions and a ten-year range. Cross-region comparisons use a single Ember edition. Optional explicit model mode supports operator-configured `ICERX_MODEL` identifiers for supported PydanticAI providers; numeric narrative citations are checked against the evidence catalogue. No configured model is called by default.
 
-`POST /api/v2/sensitivity` accepts bounded seeded assumption ranges. `POST /api/v2/grid/dispatch` invokes PyPSA/HiGHS on a synthetic representative day with no actual grid topology; install the `grid` extra for the latter. Both are exposed as read-only MCP tools. Missing optional dependencies return a service error, not a fabricated result.
+`POST /api/v2/simulate/sensitivity` (legacy alias `/api/v2/sensitivity`) accepts bounded seeded assumption ranges. `POST /api/v2/grid/dispatch` invokes PyPSA/HiGHS on a synthetic representative day with no actual grid topology; install the `grid` extra for the latter. Both are exposed as read-only MCP tools. Missing optional dependencies return a service error, not a fabricated result.
 
 Install the `all` extra to enable optional integrations. No PyPI listing or external registry is implied by the repository command.
+
+### V4.1 connected model and chart interaction
+
+In local Connected mode, choose Deterministic (default) or Model-assisted (BYOK). The latter requires an operator-configured model/provider; it may use the operator’s external API entitlement. No keys are entered in the workbench and a failed model request is not replaced with an offline answer. Numeric narrative citations link to the checked evidence table; strict source claims retain exact values, while display rounding is limited and unit/region/year checks remain enforced.
+
+The representative-day dispatch uses current completed annual scenario capacity values converted from GW/GWh to MW/MWh. The panel labels actual chart inputs and next solve inputs; if an annual recalculation is pending or inputs have changed, prior results are explicitly marked. Offline fixed examples never initiate a provider request.

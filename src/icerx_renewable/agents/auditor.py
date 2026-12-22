@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import re
 from decimal import Decimal, InvalidOperation
 from textwrap import wrap
@@ -491,3 +492,31 @@ def audit(
         )
     except (KeyError, TypeError, ValueError, OSError, ImportError):
         return _result("UNVERIFIABLE", "An eligible exact source observation could not be read.", claim=claim)
+
+
+async def async_audit(
+    claim_text: str | None = None,
+    *,
+    extraction_mode: str = "deterministic",
+    extraction_model: Any = None,
+    **structured: Any,
+) -> dict[str, Any]:
+    """Native async model extraction, with deterministic reference work in a worker."""
+    if (
+        extraction_mode == "model"
+        and claim_text is not None
+        and not any(v is not None for v in structured.values())
+    ):
+        try:
+            _extract(claim_text)
+        except ValueError:
+            from .runtime import async_extract_claim
+
+            try:
+                extracted = await async_extract_claim(claim_text, model=extraction_model)
+            except ValueError as exc:
+                return _result("UNVERIFIABLE", str(exc))
+            return await asyncio.to_thread(audit, **extracted)
+    return await asyncio.to_thread(
+        audit, claim_text, extraction_mode=extraction_mode, extraction_model=extraction_model, **structured
+    )

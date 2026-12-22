@@ -1,11 +1,12 @@
 import { ScenarioResults } from './components/ScenarioResults'
 import { ScenarioControls } from './components/ScenarioControls'
 import { AdvancedScenarios } from './components/AdvancedScenarios'
-import { t } from './i18n'
+import { useLocale } from './i18n'
 import React, { useEffect, useState, useMemo } from 'react'
 import { type Assumptions, type EconomicsAssumptions, type Scenario, numeric, defaults, simulate, fetchEnvelope } from './model'
 import { type Mode } from './shared'
 export function Sandbox({ mode }: { mode: Mode }) {
+  const { t } = useLocale()
   const [a, setA] = useState<Assumptions>(defaults),
     [result, setResult] = useState<Scenario>(() => simulate(defaults)),
     [err, setErr] = useState(''),
@@ -108,8 +109,8 @@ export function Sandbox({ mode }: { mode: Mode }) {
         <span>{t('△ Scenario simulation — not observed history')}</span>
         <small>
           {mode === 'offline'
-            ? 'Offline browser approximation · Decimal annual core, display and economic rounding'
-            : 'Connected API · explicit execution'}
+            ? t('Offline browser approximation · Decimal annual core, display and economic rounding')
+            : t('Connected API · explicit execution')}
         </small>
       </div>
       <div className="sandbox-grid">
@@ -118,7 +119,7 @@ export function Sandbox({ mode }: { mode: Mode }) {
         <div className="stack">
           {err && (
             <div className="notice error" role="alert">
-              {err}
+              {t(err)}
             </div>
           )}
           {mode === 'connected' && JSON.stringify(a) !== JSON.stringify(executed) && (
@@ -127,8 +128,8 @@ export function Sandbox({ mode }: { mode: Mode }) {
           {(mode === 'connected' && !backendReady) || (mode === 'offline' && !local) ? (
             <div className="notice">
               {mode === 'connected'
-                ? 'Run the connected scenario to receive a verified backend response.'
-                : 'Complete the paired assumptions to update the calculator.'}
+                ? t('Run the connected scenario to receive a verified backend response.')
+                : t('Complete the paired assumptions to update the calculator.')}
             </div>
           ) : (
             <>
@@ -137,7 +138,12 @@ export function Sandbox({ mode }: { mode: Mode }) {
           )}
         </div>
       </div>
-      <AdvancedScenarios mode={mode} assumptions={a} />
+      <AdvancedScenarios
+        mode={mode}
+        assumptions={executed}
+        scenario={result}
+        ready={mode === 'connected' && backendReady && !loading && !err && JSON.stringify(a) === JSON.stringify(executed)}
+      />
     </>
   )
 }

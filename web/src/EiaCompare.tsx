@@ -1,8 +1,9 @@
-import { t } from './i18n'
+import { useLocale } from './i18n'
 import React, { useEffect, useState } from 'react'
 import { type Envelope, type Observation, type Comparison, numeric, combined, validatedRows, compareRows, fetchEnvelope } from './model'
 import { base, rows, fmt, signed, type Mode, download, Panel, Metric, SourceList, Provenance } from './shared'
 export function EiaCompare({ mode }: { mode: Mode }) {
+  const { t } = useLocale()
   const [from, setFrom] = useState(2020),
     [to, setTo] = useState(2025),
     [source, setSource] = useState('reference'),

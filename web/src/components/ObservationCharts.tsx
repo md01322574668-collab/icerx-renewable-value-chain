@@ -1,8 +1,9 @@
 import { EChartBox } from './EChartBox'
-import { t } from '../i18n'
+import { useLocale } from '../i18n'
 import { type Observation, numeric, combined } from '../model'
 import { fmt } from '../shared'
 export function PulseChart({ data, selected, onSelect }: { data: Observation[]; selected: number; onSelect: (n: number) => void }) {
+  const { t } = useLocale()
   const option = {
     tooltip: { trigger: 'axis' },
     legend: { bottom: 0 },
@@ -58,6 +59,7 @@ export function PulseChart({ data, selected, onSelect }: { data: Observation[]; 
   )
 }
 export function GenerationFlow({ row }: { row: Observation }) {
+  const { t } = useLocale()
   const total = numeric(row.total_generation_twh),
     solar = numeric(row.solar.generation_twh),
     wind = numeric(row.wind.generation_twh),

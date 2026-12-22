@@ -1,4 +1,4 @@
-import { t } from '../i18n'
+import { useLocale } from '../i18n'
 import { type AuditResult, type Source } from '../model'
 import { fmt, copyText, download, Panel } from '../shared'
 export function AuditCard({
@@ -14,6 +14,7 @@ export function AuditCard({
   setStatus: (s: string) => void
   setErr: (s: string) => void
 }) {
+  const { t } = useLocale()
   const saveGraphic = (format: 'svg' | 'png') => {
     if (!result) return
     // Only text from computed results enters the XML. User-provided markup is escaped.

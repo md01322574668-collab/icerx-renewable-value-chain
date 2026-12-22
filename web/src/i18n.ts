@@ -1,9 +1,5 @@
-type Locale = 'en' | 'zh'
-let locale: Locale = 'en'
-export const setLocale = (v: Locale) => {
-  locale = v
-}
-export const getLocale = () => locale
+import { createContext, createElement, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+export type Locale = 'en' | 'zh'
 const zh: Record<string, string> = Object.fromEntries(
   `
 Value-chain pulse|价值链脉冲
@@ -312,12 +308,138 @@ Battery duration|电池时长
 Target energy served through storage|经由储能供给的目标比例
 Storage round-trip efficiency|储能往返效率
 Assumed gross curtailment|假设弃电比例
+Aggregate comparable 2020–2025 references|汇总同口径 2020–2025 数据
+Chart inputs|图表实际输入
+Claim extraction|声明提取方式
+Complete the paired assumptions to update the calculator.|补全成对的假设参数以更新计算。
+Connected API · explicit execution|已连接 API · 明确执行
+Deterministic|确定性
+Download evidence JSON|下载证据 JSON
+Download summary with coverage|下载含覆盖率的汇总
+EIA · MER|EIA · 月度能源综述
+Ember · all sectors|Ember · 全行业
+EIA · utility-scale|EIA · 公用事业级
+Evidence and workflow|证据与流程
+Evidence research|证据研究
+Load|负荷
+Model mode uses the operator-configured provider only when explicitly selected.|仅在明确选择后才使用操作者配置的模型服务。
+Model-assisted (BYOK)|模型辅助（自行配置）
+Model-assisted narrative · numeric citations checked|模型辅助综述 · 数值引用经校验
+Next solve inputs|下一次求解输入
+Offline browser approximation · Decimal annual core, display and economic rounding|离线浏览器近似 · 十进制年度核心及展示与经济参数舍入
+RESEARCH TERMINAL · V4.1|研究终端 · V4.1
+Reported-year DuckDB summary|DuckDB 已报告年份汇总
+Research mode|研究模式
+Research query|研究问题
+Research question|研究问题
+Research questions are resolved against bounded reference evidence; offline mode uses fixed, labelled demonstrations.|研究问题基于有界参考证据；离线模式提供明确标注的固定示例。
+Run frozen example|运行冻结示例
+Run research|运行研究
+Run the connected scenario to receive a verified backend response.|运行连接情景以获得经校验的后端响应。
+Show evidence|定位证据
+Source-grounded research desk|来源可追溯研究工作台
+Storage|储能
+TWh total net generation|TWh 净发电总量
+Wait for the annual scenario to finish before dispatch.|请等待年度情景计算完成，再运行调度。
+Previous connected inputs; rerun to update|先前连接输入；重新计算可更新
+Configured solver unavailable|配置的求解器不可用
+Optional analytics integration unavailable|可选分析集成不可用
+Research request failed; no alternate answer substituted.|研究请求失败；未用替代答案冒充结果。
+Invalid research result contract|研究结果契约无效
+Use the local API explicitly|明确使用本地 API
+Connected API is available in self-hosted /workbench/ only|连接 API 仅在本地托管 /workbench/ 时可用
+Incomplete or inconsistent assumptions: fill ordered cost pairs, paired emissions intensities and paired finance inputs.|假设不完整或不一致：请填写按大小排列的成对成本、排放强度和融资参数。
+Enter a numeric claim.|请输入数值声明。
+Invalid audit result contract|核查结果契约无效
+Compare China, US, and Germany solar generation 2020-2025|比较中国、美国和德国 2020–2025 年光伏发电量
+Model a hypothetical 500 MW AI data center wind, solar and storage scenario|模拟假设 500 MW 数据中心风光储情景
+Global 2025 wind and solar generation share and emissions intensity|全球 2025 年风光发电占比及排放强度
+Frozen preset: solar electricity generation in CN, US, DE during 2020–2025. Same Ember all-sector edition.|冻结预设：中国、美国、德国 2020–2025 年光伏发电量，采用同一 Ember 全行业版本。
+Frozen scenario: 500 MW continuous load, default annual assumptions. Hypothetical browser calculation, not an observation.|冻结情景：500 MW 连续负荷，年度默认假设。浏览器假设计算，非观测记录。
+Frozen preset: Global 2025 wind/solar generation shares and reported electricity emissions intensity. Ember all-sector edition.|冻结预设：全球 2025 年风光发电占比和已报告电力排放强度，采用 Ember 全行业版本。
+ID|证据编号
+Region|地区
+Metric|指标
+Value|数值
+Unit|单位
+SHA-256|SHA-256
+Scope|统计口径
+preset|预设
+evidence|证据
+complete|完成
+no_evidence|缺少证据
+planner|规划
+analyst|分析
+modeler|建模
+auditor|核查
+verified|已核查
+not_requested|未请求
+CN|中国
+US|美国
+DE|德国
+GLOBAL|全球
+hypothetical|假设
+all-sectors|全行业
+ASSUMPTION / NOT OBSERVED|假设 / 非观测
+solar.generation_twh|光伏发电量
+wind.generation_twh|风电发电量
+solar.generation_share_pct|光伏发电占比
+wind.generation_share_pct|风电发电占比
+wind_and_solar_generation_share_pct|风光发电占比
+emissions_intensity_gco2e_per_kwh|电力排放强度
+demand_twh|年度用电量
+clean_target_twh|清洁能源目标
+solar_capacity_gw|光伏配置
+wind_capacity_gw|风电配置
+bess_power_gw|储能功率
+bess_energy_gwh|储能电量
+solar_cf_pct|光伏容量因子
+wind_cf_pct|风电容量因子
+Advanced scenario engines|进阶情景引擎
+Hypothetical inputs · not observations|假设输入 · 非观测值
+Sensitivity interval|敏感性区间
+24h synthetic dispatch|24 小时抽象调度
+Bundled precomputed illustrative fixture; connect an installed API to solve current inputs.|内置已预计算的示例；连接本地 API 后可计算当前输入。
+Computing…|计算中…
+Run configured engine|运行配置引擎
+Capacity factor sensitivity p5 p50 p95|容量因子敏感性 p5 p50 p95
+Solar|光伏
+Wind|风电
+Abstract hourly dispatch|抽象逐时调度
+Solar|光伏
+Wind|风电
+Battery discharge|电池放电
+Backup|平衡供给
+Battery charge|电池充电
+Maximum balance error|最大平衡误差
+Parameter swing ranking|参数变化影响排序
+Illustrative single bus, not actual electricity network topology or operational reliability. Quantiles are assumption sensitivity, not calibrated forecasts.|抽象单母线示例，不代表实际电网拓扑或运行可靠性。分位数反映参数敏感性，不是校准预测。
 `
     .trim()
     .split('\n')
     .map((line) => line.split('|', 2)),
 )
-export const t = (key: string): string =>
+export const translate = (locale: Locale, key: string): string =>
   locale === 'zh'
-    ? (zh[key] ?? key.replace(/^(\d{4}) energy mix$/, '$1 年能源构成').replace(/(.+) · Wind and solar history$/, (_m, n) => t(n) + ' · 风光发电历史'))
+    ? (zh[key] ??
+      key
+        .replace(/^Audit API returned HTTP (\d+)\. No offline answer substituted\.$/, '核查 API 返回 HTTP $1，未使用离线答案替代。')
+        .replace(/^(\d{4}) energy mix$/, '$1 年能源构成')
+        .replace(/(.+) · Wind and solar history$/, (_m, n) => translate(locale, n) + ' · 风光发电历史'))
     : key
+
+type LocaleValue = { locale: Locale; t: (key: string) => string; setLocale: (locale: Locale) => void }
+const LocaleContext = createContext<LocaleValue | null>(null)
+export function LocaleProvider({ children }: { children: ReactNode }) {
+  const [locale, setLocale] = useState<Locale>('en')
+  useEffect(() => {
+    document.documentElement.lang = locale === 'zh' ? 'zh-CN' : 'en'
+  }, [locale])
+  const value = useMemo(() => ({ locale, setLocale, t: (key: string) => translate(locale, key) }), [locale])
+  return createElement(LocaleContext.Provider, { value }, children)
+}
+export function useLocale(): LocaleValue {
+  const value = useContext(LocaleContext)
+  if (!value) throw new Error('LocaleProvider is missing')
+  return value
+}

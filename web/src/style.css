@@ -1482,3 +1482,47 @@ footer {
 .data-rows strong {
   font-size: 12px;
 }
+
+/* Research citations and explicit dispatch input labels */
+.narrative-summary {
+  border: 1px solid #86b6ab;
+  background: #eef7f4;
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin: 12px 0;
+}
+.narrative-summary p {
+  white-space: pre-wrap;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.evidence-link {
+  margin: 0 2px;
+  padding: 2px 6px;
+  border: 1px solid #7eb7a9;
+  border-radius: 6px;
+  background: #fff;
+  color: #145c50;
+  cursor: pointer;
+  font-weight: 600;
+}
+.evidence-highlight {
+  outline: 2px solid #1c916d;
+  background: #dff3e9;
+}
+.dispatch-inputs {
+  font-size: 0.85rem;
+  margin: 10px 0;
+}
+.dispatch-inputs dt {
+  font-weight: 600;
+  color: #155b72;
+  margin-top: 6px;
+}
+.dispatch-inputs dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.research-mode {
+  padding: 8px 0;
+}

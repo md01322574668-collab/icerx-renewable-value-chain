@@ -1,10 +1,11 @@
-import { t } from './i18n'
+import { useLocale } from './i18n'
 import React, { useEffect, useState } from 'react'
 import { type Envelope, fetchEnvelope } from './model'
 import { rowMetrics, difference, type EmberRow } from './ember'
 import { fmt, signed, type Mode, download, Panel, Metric, Provenance } from './shared'
 import { useEmber, EmberAttribution } from './PulseView'
 export function EmberCompare({ mode }: { mode: Mode }) {
+  const { t } = useLocale()
   const { data, error } = useEmber(),
     [region, setRegion] = useState('US'),
     [other, setOther] = useState('CN'),

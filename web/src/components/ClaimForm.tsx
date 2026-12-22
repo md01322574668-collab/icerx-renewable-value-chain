@@ -1,4 +1,4 @@
-import { t } from '../i18n'
+import { useLocale } from '../i18n'
 import { type AuditClaim, type AuditResult, auditMetrics } from '../model'
 import { type Mode, Panel } from '../shared'
 export function ClaimForm({
@@ -28,6 +28,7 @@ export function ClaimForm({
   run: () => void
   busy: boolean
 }) {
+  const { t } = useLocale()
   return (
     <Panel title={t('Enter one claim')} kicker={mode === 'offline' ? 'Structured offline check · no inference' : 'Connected audit'}>
       {mode === 'connected' && (

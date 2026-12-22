@@ -1,7 +1,8 @@
-import { t } from '../i18n'
+import { useLocale } from '../i18n'
 import { type Scenario, numeric } from '../model'
 import { fmt, Metric, Panel, Legend } from '../shared'
 export function ScenarioResults({ result, warnings }: { result: Scenario; warnings: string[] }) {
+  const { t } = useLocale()
   const x = result,
     clean = numeric(x.clean_target_twh),
     demand = numeric(x.demand_twh)

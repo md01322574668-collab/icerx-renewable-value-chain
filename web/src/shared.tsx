@@ -1,4 +1,4 @@
-import { t } from './i18n'
+import { useLocale } from './i18n'
 import React from 'react'
 import reference from '../../src/renewable_assets/eia-reference.json'
 import { type Envelope, type Reference, type Source, numeric, referenceData } from './model'
@@ -84,6 +84,7 @@ export function Panel({
   extra?: React.ReactNode
   className?: string
 }) {
+  const { t } = useLocale()
   return (
     <section className={'panel ' + className}>
       <div className="panel-head">
@@ -110,6 +111,7 @@ export function Metric({
   detail: string
   accent?: string
 }) {
+  const { t } = useLocale()
   return (
     <div className={'metric ' + accent}>
       <div className="metric-label">{t(title)}</div>
@@ -122,6 +124,7 @@ export function Metric({
   )
 }
 export function SourceList({ sources }: { sources: Source[] }) {
+  const { t } = useLocale()
   return (
     <div className="source-list">
       {sources.map((s, i) => (
@@ -181,6 +184,7 @@ export function Provenance({ env }: { env: Envelope<unknown> }) {
   )
 }
 export function Legend({ items }: { items: { label: string; color: string }[] }) {
+  const { t } = useLocale()
   return (
     <div className="legend">
       {items.map((i) => (

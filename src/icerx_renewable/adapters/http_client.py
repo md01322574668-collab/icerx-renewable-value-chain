@@ -16,6 +16,8 @@ from urllib.parse import urljoin, urlsplit
 
 import httpx
 
+from icerx_renewable import __version__
+
 ALLOWED_HOSTS: dict[str, set[str]] = {
     "us_eia_mer": {"www.eia.gov"},
     "us_eia_v2": {"api.eia.gov"},
@@ -99,7 +101,7 @@ class AsyncHTTPClient:
     ) -> FetchResult:
         assert_safe_https_url(url, self.allowed_hosts)
         headers: dict[str, str] = {
-            "User-Agent": "icerx-renewables-research/3.0",
+            "User-Agent": f"icerx-renewables-research/{__version__}",
             "Accept-Encoding": "identity",
         }
         if value := _safe_validator(if_modified_since):

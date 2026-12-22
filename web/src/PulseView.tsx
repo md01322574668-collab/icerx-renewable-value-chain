@@ -1,15 +1,16 @@
-import { t } from './i18n'
+import { useLocale } from './i18n'
 import React, { useState } from 'react'
 import { type Mode } from './shared'
 import { EiaPulse } from './EiaPulse'
 import { EmberPulse } from './EmberPulse'
 export { useEmber, EmberAttribution } from './EmberPulse'
 export function DatasetToggle({ global, setGlobal, mode: _mode }: { global: boolean; setGlobal: (v: boolean) => void; mode: Mode }) {
+  const { t } = useLocale()
   return (
     <div className="dataset-toggle">
       <div>
         <span className="eyebrow">{t('Reference dataset')}</span>
-        <strong>{global ? 'Ember · all sectors' : 'EIA · utility-scale'}</strong>
+        <strong>{t(global ? 'Ember · all sectors' : 'EIA · utility-scale')}</strong>
       </div>
       <div className="segmented">
         <button className={!global ? 'selected' : ''} onClick={() => setGlobal(false)}>

@@ -1,4 +1,4 @@
-import { t } from '../i18n'
+import { useLocale } from '../i18n'
 import { type Assumptions, type EconomicsAssumptions, hoursInYear } from '../model'
 import { fmt, type Mode, Panel } from '../shared'
 type Control = {
@@ -35,6 +35,7 @@ export function ScenarioControls({
   loading: boolean
   run: () => void
 }) {
+  const { t } = useLocale()
   return (
     <Panel title={t('Assumptions')} kicker={t('Change the inputs')}>
       <div className="sliders">

@@ -14,8 +14,8 @@ from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import Response
 from pydantic import BaseModel, ConfigDict, Field
 
-from icerx_renewable.agents.auditor import audit
-from icerx_renewable.agents.workflow import research
+from icerx_renewable.agents.auditor import async_audit
+from icerx_renewable.agents.workflow import async_research
 from icerx_renewable.domain.scenarios import ScenarioInputs, simulate
 from icerx_renewable.domain.sensitivity import SensitivityInputs, sample_sensitivity
 from icerx_renewable.services.grid import SyntheticGridInputs, run_synthetic_dispatch
@@ -112,6 +112,7 @@ async def scenario_route(inputs: ScenarioRequest) -> dict[str, Any]:
     return await invoke(simulate, **inputs.model_dump())
 
 
+@router.post("/sensitivity", deprecated=True, include_in_schema=False)
 @router.post("/simulate/sensitivity")
 async def sensitivity_route(inputs: SensitivityInputs) -> dict[str, Any]:
     return await invoke(sample_sensitivity, inputs=inputs)
@@ -119,12 +120,12 @@ async def sensitivity_route(inputs: SensitivityInputs) -> dict[str, Any]:
 
 @router.post("/audit")
 async def audit_route(inputs: AuditRequest) -> dict[str, Any]:
-    return await invoke(audit, **inputs.model_dump(exclude_none=True))
+    return await invoke(async_audit, **inputs.model_dump(exclude_none=True))
 
 
 @router.post("/research")
 async def research_route(inputs: ResearchRequest) -> dict[str, Any]:
-    return await invoke(research, question=inputs.question, mode=inputs.mode)
+    return await invoke(async_research, question=inputs.question, mode=inputs.mode)
 
 
 @router.get("/value-chain.csv")
@@ -225,11 +226,6 @@ async def comparison_csv_route(
 @router.post("/grid/dispatch")
 async def grid_route(inputs: SyntheticGridInputs) -> dict[str, Any]:
     return await invoke(run_synthetic_dispatch, inputs=inputs)
-
-
-@router.post("/sensitivity")
-async def sensitivity_v4_route(inputs: SensitivityInputs) -> dict[str, Any]:
-    return await invoke(sample_sensitivity, inputs=inputs)
 
 
 @router.post("/audit/card.svg")

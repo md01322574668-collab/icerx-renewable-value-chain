@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
-import {referenceData,compareRows,combined,simulate,defaults,hoursInYear,auditClaim,validatedRows} from '../.test-build/model.js'
+import {referenceData,compareRows,combined,simulate,defaults,hoursInYear,auditClaim,validatedRows,dispatchInputs} from '../.test-build/model.js'
 const ref=JSON.parse(await readFile(new URL('../../src/renewable_assets/eia-reference.json',import.meta.url),'utf8'))
 const env=referenceData(ref),rows=env.data.observations
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-10,`${a} vs ${b}`)
@@ -42,4 +42,9 @@ test('offline structured claim audit dimensions, scope and exact year',()=>{
 test('reject malformed observations before visualization',()=>{
  const bad=structuredClone(rows);bad[0].solar.generation_twh=-1;assert.throws(()=>validatedRows(bad));
  assert.throws(()=>validatedRows([...rows,rows[0]]));assert.throws(()=>validatedRows([]))
+})
+
+test('dispatch inputs use the completed annual scenario, not fixed fixture capacities',()=>{
+ const a={...defaults,load_mw:750,bess_hours:6}; const x=simulate(a);const g=dispatchInputs(a,x);
+ assert.equal(g.load_mw,750);near(g.solar_capacity_mw,x.solar_capacity_gw*1000);near(g.wind_capacity_mw,x.wind_capacity_gw*1000);near(g.battery_power_mw,x.bess_power_gw*1000);near(g.battery_energy_mwh,x.bess_energy_gwh*1000);assert.notEqual(g.solar_capacity_mw,120)
 })

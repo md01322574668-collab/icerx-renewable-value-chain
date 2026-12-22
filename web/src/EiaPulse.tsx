@@ -1,9 +1,10 @@
-import { t } from './i18n'
+import { useLocale } from './i18n'
 import React, { useEffect, useState } from 'react'
 import { type Envelope, type Observation, combined, validatedRows, fetchEnvelope } from './model'
 import { base, rows, fmt, type Mode, Panel, Metric, SourceList, Provenance, PulseChart, GenerationFlow } from './shared'
 import { ReferenceLayers } from './ReferenceLayers'
 export function EiaPulse({ mode }: { mode: Mode }) {
+  const { t } = useLocale()
   const [opened, setOpened] = useState(false),
     [env, setEnv] = useState<Envelope<{ observations: Observation[] }>>(base),
     [loading, setLoading] = useState(false),

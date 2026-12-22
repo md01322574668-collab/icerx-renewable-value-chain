@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.1.0
+
+- Use actual annual-scenario capacities for representative-day dispatch; display exact solver inputs and flag stale results.
+- Reuse chart instances and preserve interaction state; centralize localization using React Context.
+- Add three reproducible research examples, explicit opt-in model mode, validated citation display, and async model/research interfaces.
+- Accept validated thousands separators and bounded display rounding, while rejecting mismatched units, dates, countries and uncited quantities.
+- Keep the legacy sensitivity path compatible but hidden from OpenAPI, use the package version in service metadata, and make the default MCP configuration lightweight.
+
 ## 4.0.0
 
 - Introduce cross-region claim and research support, native async research API and flat source-bound CSV.

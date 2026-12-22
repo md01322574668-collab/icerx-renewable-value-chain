@@ -1,4 +1,4 @@
-import { t } from './i18n'
+import { useLocale } from './i18n'
 import React, { useEffect, useState } from 'react'
 import { type Source, numeric } from './model'
 import { fmt, Panel, Metric, SourceList } from './shared'
@@ -21,6 +21,7 @@ type PipelineRef = {
   records: { period: string; technology: string; planned_additions_net_summer_gw: string | null }[]
 }
 export function ReferenceLayers() {
+  const { t } = useLocale()
   const [benchmark, setBenchmark] = useState<BenchmarkRef | null>(null),
     [pipeline, setPipeline] = useState<PipelineRef | null>(null),
     [year, setYear] = useState(2025),

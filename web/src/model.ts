@@ -407,3 +407,16 @@ export const fetchEnvelope = async <T>(url: string, kind: string, init?: Request
     throw new Error('Connected response does not match the expected evidence contract.')
   return env
 }
+
+// Convert the actual annual scenario capacities, not an unrelated illustrative fixture.
+export function dispatchInputs(assumptions: Assumptions, scenario: Scenario) {
+  const mega = (value: Numeric | null) => new Decimal(numeric(value)).times(1000).toNumber()
+  return {
+    load_mw: assumptions.load_mw,
+    solar_capacity_mw: mega(scenario.solar_capacity_gw),
+    wind_capacity_mw: mega(scenario.wind_capacity_gw),
+    battery_power_mw: mega(scenario.bess_power_gw),
+    battery_energy_mwh: mega(scenario.bess_energy_gwh),
+    roundtrip_efficiency_pct: assumptions.roundtrip_efficiency_pct,
+  }
+}

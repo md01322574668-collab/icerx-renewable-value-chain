@@ -2,7 +2,7 @@
 
 # icerx · Renewable Value Chain
 
-**Evidence-first renewable energy research, scenario analysis and claim auditing and multilingual research.**
+**Evidence-first renewable energy research, scenario modeling, and multilingual claim auditing.**
 
 [![Verify](https://github.com/md01322574668-collab/icerx-renewable-value-chain/actions/workflows/ci.yml/badge.svg)](https://github.com/md01322574668-collab/icerx-renewable-value-chain/actions/workflows/ci.yml) [![MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE) [![Python](https://img.shields.io/badge/Python-3.11%2B-blue)](pyproject.toml)
 
@@ -10,9 +10,9 @@
 
 </div>
 
-Compare renewable electricity generation, capacity and their historical changes using dated public-data references. Explore a transparent annual-energy wind/solar/storage scenario, then audit quantitative energy claims against compatible evidence. Each calculation keeps units, geographic boundaries, assumptions and source provenance visible.
+Compare renewable electricity generation, capacity and their historical changes using dated public-data references. Explore a transparent annual-energy wind/solar/storage scenario, then audit quantitative energy claims against compatible evidence. Each calculation keeps units, geographic boundaries, assumptions and source provenance visible. The research desk supports deterministic analysis and an explicitly configured model-assisted mode with numeric citation checks.
 
-![15-second browser walkthrough: claim unit check, verified claim, EIA annual observations, Ember comparison, and AI/BESS scenario](docs/assets/workbench-v4.webp)
+![15-second browser walkthrough: claim unit check, verified claim, EIA annual observations, Ember comparison, AI/BESS scenario, and research desk](docs/assets/workbench-v4.webp)
 
 [View a still screenshot](docs/assets/workbench-v4.png).
 
@@ -81,7 +81,7 @@ For a non-PyPI checkout, install or invoke the project directly from its reposit
 uvx --from 'renewable-value-chain[mcp] @ git+https://github.com/md01322574668-collab/icerx-renewable-value-chain.git' icerx-renewable mcp --transport stdio
 ```
 
-[Repository-based one-command client configuration](docs/integrations/mcp-client.json) includes optional integrations. For an already installed local package, use this configuration:
+[Lightweight MCP client configuration](docs/integrations/mcp-client.json) loads the core MCP server. [Full configuration](docs/integrations/mcp-client-full.json) adds optional grid, analytics and model dependencies. For an already installed local package, use this configuration:
 
 ```json
 {
@@ -95,6 +95,8 @@ uvx --from 'renewable-value-chain[mcp] @ git+https://github.com/md01322574668-co
 ```
 
 The default research and calculation tools use deterministic records and assumptions; a PydanticAI model-assisted evidence-selection mode is optional and separately configured. Refer to [usage](docs/usage.md) for local HTTP serving, claim inputs and the API contract.
+
+[Three reproducible evidence-card examples](docs/examples.md) illustrate supported and contradicted quantitative claims.
 
 ## Evidence boundaries
 

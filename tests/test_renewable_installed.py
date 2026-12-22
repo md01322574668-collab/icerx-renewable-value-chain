@@ -17,6 +17,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 import renewable_api
 assert not Path(renewable_api.__file__).resolve().is_relative_to(Path(sys.argv[1]).resolve())
+assert Path(renewable_api.__file__).resolve().is_relative_to(Path(sys.prefix).resolve()), renewable_api.__file__
 with TestClient(renewable_api.app) as client:
     home = client.get("/")
     assert home.status_code == 200 and "Bundled EIA reference" in home.text
@@ -24,7 +25,7 @@ with TestClient(renewable_api.app) as client:
     assert reference.status_code == 200 and reference.json()["mode"] == "bundled_eia_reference"
 """
     result = subprocess.run(
-        [sys.executable, "-I", "-c", script, str(Path(__file__).resolve().parents[1])],
+        [sys.executable, "-I", "-c", script, str(Path(__file__).resolve().parents[1] / "src")],
         cwd=tmp_path,
         capture_output=True,
         text=True,

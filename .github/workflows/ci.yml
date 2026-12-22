@@ -64,8 +64,11 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: uv sync --locked --extra dev --no-editable --python 3.12
       - run: uv run --no-sync ruff check src tests scripts tools
-      - run: uv run --no-sync mypy src/icerx_renewable
+      - run: uv run --no-sync ruff format --check src tests scripts tools
+      - run: uv run --no-sync mypy src
       - run: npm --prefix web ci
+      - run: npm --prefix web run lint
+      - run: npm --prefix web run format:check
       - run: npm --prefix web test
       - name: Rebuild and confirm committed browser assets
         run: |
@@ -160,7 +163,7 @@ jobs:
           async def smoke():
               async with Client("http://127.0.0.1:8000/mcp", mode="2026-07-28") as client:
                   assert client.protocol_version == "2026-07-28"
-                  assert len((await client.list_tools()).tools) == 5
+                  assert len((await client.list_tools()).tools) == 7
                   result = await client.call_tool("simulate_ai_datacenter_supply", {"load_mw": 500.0})
                   assert not result.is_error and result.structured_content["kind"] == "scenario"
           asyncio.run(smoke())

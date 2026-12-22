@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.1.1
+
+- Await native async reference comparison, observation and deterministic audit calls inside MCP tools.
+- Label quantitative audit chart bars and add publication metadata.
+- Prepare MCP registry and community launch documentation; publish only against verified package ownership.
+
 ## 4.1.0
 
 - Use actual annual-scenario capacities for representative-day dispatch; display exact solver inputs and flag stale results.

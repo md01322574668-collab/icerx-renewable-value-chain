@@ -81,6 +81,8 @@ The existing `renewable-value-chain`, `renewable-dashboard`, and `renewable-plan
 
 ## MCP
 
+For current published tag installation and optional distribution status, see the [registry publishing notes](integrations/registry-publishing.md).
+
 ```bash
 python -m pip install '.[mcp]'
 icerx-renewable mcp --transport stdio

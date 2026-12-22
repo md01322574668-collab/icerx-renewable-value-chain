@@ -201,6 +201,16 @@ def test_mcp_official_stdio_client() -> None:
                 "audit_energy_claim", {"claim_text": "2025 US utility-scale solar generation was 296 TWh"}
             )
             assert not claim.is_error and claim.structured_content["verdict"] == "VERIFIED", claim
+            assert ">Claim</text>" in claim.structured_content["svg"]
+            assert ">Reference</text>" in claim.structured_content["svg"]
+            compared = await session.call_tool(
+                "compare_renewable_buildout",
+                {"region": "CN", "from_year": 2020, "to_year": 2025, "compare_region": "DE"},
+            )
+            assert (
+                not compared.is_error
+                and compared.structured_content["data"]["comparison_type"] == "cross-region"
+            )
         # The old ClientSession class intentionally uses the legacy handshake.
         async with stdio_client(params) as (reader, writer):
             async with ClientSession(reader, writer) as old:
@@ -243,6 +253,29 @@ def test_mcp_streamable_http_official_client_and_lifespan() -> None:
                     assert len(tools) == 7
                     called = await session.call_tool("simulate_ai_datacenter_supply", {"load_mw": 500.0})
                     assert not called.is_error and called.structured_content["kind"] == "scenario", called
+                    observations, comparison, audited = await asyncio.gather(
+                        session.call_tool(
+                            "get_value_chain_observations",
+                            {"region": "US", "from_year": 2025, "to_year": 2025},
+                        ),
+                        session.call_tool(
+                            "compare_renewable_buildout",
+                            {"region": "CN", "from_year": 2020, "to_year": 2025, "compare_region": "DE"},
+                        ),
+                        session.call_tool(
+                            "audit_energy_claim",
+                            {"claim_text": "2025 US utility-scale solar generation was 296 TWh"},
+                        ),
+                    )
+                    assert (
+                        not observations.is_error
+                        and observations.structured_content["data"]["from_year"] == 2025
+                    )
+                    assert (
+                        not comparison.is_error
+                        and comparison.structured_content["data"]["comparison_type"] == "cross-region"
+                    )
+                    assert not audited.is_error and audited.structured_content["verdict"] == "VERIFIED"
         assert marks == ["entered", "exited"]
 
     asyncio.run(perform())

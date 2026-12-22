@@ -273,8 +273,10 @@ def _result(
         scale = max(left, right, Decimal("0.0001"))
         y = 116 + 26 * len(lines)
         bars = (
-            f'<rect x="32" y="{y}" width="{float(left / scale) * 720:.2f}" height="9" fill="#c1a66d" rx="3"/>'
-            f'<rect x="32" y="{y + 15}" width="{float(right / scale) * 720:.2f}" height="9" fill="#1c9474" rx="3"/>'
+            f'<text x="32" y="{y + 11}" font-size="12" fill="#715824">Claim</text>'
+            f'<rect x="116" y="{y + 1}" width="{float(left / scale) * 652:.2f}" height="10" fill="#c1a66d" rx="3"/>'
+            f'<text x="32" y="{y + 30}" font-size="12" fill="#17674f">Reference</text>'
+            f'<rect x="116" y="{y + 20}" width="{float(right / scale) * 652:.2f}" height="10" fill="#1c9474" rx="3"/>'
         )
     height = 170 + 26 * len(lines)
     texts = "".join(

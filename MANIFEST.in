@@ -1,4 +1,4 @@
-include LICENSE README.md
+include LICENSE README.md server.json
 recursive-include src/icerx_renewable/assets *.json *.html *.js *.css *.svg *.webp *.png *.txt *.woff2
 recursive-include src/renewable_assets *.json
 include uv.lock Dockerfile docker-compose.yml .dockerignore AGENTS.md CLAUDE.md DATA.md CONTRIBUTING.md SECURITY.md CHANGELOG.md

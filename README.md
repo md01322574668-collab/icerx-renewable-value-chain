@@ -1,10 +1,11 @@
+<!-- mcp-name: io.github.md01322574668-collab/icerx-renewable-value-chain -->
 <div align="center">
 
 # icerx · Renewable Value Chain
 
 **Evidence-first renewable energy research, scenario modeling, and multilingual claim auditing.**
 
-[![Verify](https://github.com/md01322574668-collab/icerx-renewable-value-chain/actions/workflows/ci.yml/badge.svg)](https://github.com/md01322574668-collab/icerx-renewable-value-chain/actions/workflows/ci.yml) [![MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE) [![Python](https://img.shields.io/badge/Python-3.11%2B-blue)](pyproject.toml)
+[![Verify](https://github.com/md01322574668-collab/icerx-renewable-value-chain/actions/workflows/ci.yml/badge.svg)](https://github.com/md01322574668-collab/icerx-renewable-value-chain/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/md01322574668-collab/icerx-renewable-value-chain)](https://github.com/md01322574668-collab/icerx-renewable-value-chain/releases) [![MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE) [![Python](https://img.shields.io/badge/Python-3.11%2B-blue)](pyproject.toml)
 
 [Research workbench](https://md01322574668-collab.github.io/icerx-renewable-value-chain/) · [Usage](docs/usage.md) · [Data methods](DATA.md) · [中文](#中文)
 
@@ -41,6 +42,12 @@ icerx-renewable serve
 
 Open `http://127.0.0.1:8000/workbench/`. The dated reference is available offline after installation and requires neither an account nor an API key. Explicit live mode may require network access; optional model integrations require your own configuration.
 
+## Example: 500 MW continuous demand
+
+Under the published default assumptions (365 days, 80% annual clean-energy target, 60:40 solar/wind split, capacity factors 24%/36%, 85% round-trip storage efficiency), the model yields about 1,044.118 MW solar, 464.052 MW wind, and 400 MW / 1,600 MWh storage. The annual target is **not** hourly coverage, firm supply, or a site-specific forecast. The self-hosted optional grid extra can solve a separate synthetic representative day.
+
+[See three reproducible audit cards](docs/examples.md) · [Methods and limitations](DATA.md)
+
 ## Research workflow
 
 Two dated reference scopes support U.S. EIA annual utility-scale research and selected Ember country/economy plus World aggregates. Representative ATB planning benchmarks retain their distinct model-based scope; EIA national planned additions and retirements are labeled as plans, not realized output.
@@ -75,10 +82,10 @@ python -m pip install '.[mcp]'
 icerx-renewable mcp --transport stdio
 ```
 
-For a non-PyPI checkout, install or invoke the project directly from its repository:
+For a non-PyPI checkout, install or invoke a verified release tag directly from its repository:
 
 ```bash
-uvx --from 'renewable-value-chain[mcp] @ git+https://github.com/md01322574668-collab/icerx-renewable-value-chain.git' icerx-renewable mcp --transport stdio
+uvx --from 'renewable-value-chain[mcp] @ git+https://github.com/md01322574668-collab/icerx-renewable-value-chain.git@v4.1.1' icerx-renewable mcp --transport stdio
 ```
 
 [Lightweight MCP client configuration](docs/integrations/mcp-client.json) loads the core MCP server. [Full configuration](docs/integrations/mcp-client-full.json) adds optional grid, analytics and model dependencies. For an already installed local package, use this configuration:
@@ -97,6 +104,8 @@ uvx --from 'renewable-value-chain[mcp] @ git+https://github.com/md01322574668-co
 The default research and calculation tools use deterministic records and assumptions; a PydanticAI model-assisted evidence-selection mode is optional and separately configured. Refer to [usage](docs/usage.md) for local HTTP serving, claim inputs and the API contract.
 
 [Three reproducible evidence-card examples](docs/examples.md) illustrate supported and contradicted quantitative claims.
+
+[Registry and distribution notes](docs/integrations/registry-publishing.md) distinguish the local server, published Git tags, and external listings.
 
 ## Evidence boundaries
 

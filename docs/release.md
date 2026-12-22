@@ -36,8 +36,8 @@ npm --prefix web run build:wheel
 uv run --no-sync pytest -q -m 'not live'
 uv build --no-sources --out-dir dist/release-test
 rm -f dist/release-test/.gitignore
-python scripts/release_checks.py seal --tag v4.1.0 --directory dist/release-test
-python scripts/release_checks.py verify --tag v4.1.0 --directory dist/release-test
+python scripts/release_checks.py seal --tag v4.1.1 --directory dist/release-test
+python scripts/release_checks.py verify --tag v4.1.1 --directory dist/release-test
 ```
 
 Use the current project version rather than the example tag when reviewing

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.md01322574668-collab/icerx-renewable-value-chain",
+  "title": "icerx Renewable Value Chain",
+  "description": "Evidence-first renewable data, bounded scenario analysis and quantitative claim auditing.",
+  "repository": {
+    "url": "https://github.com/md01322574668-collab/icerx-renewable-value-chain",
+    "source": "github"
+  },
+  "websiteUrl": "https://github.com/md01322574668-collab/icerx-renewable-value-chain/blob/main/docs/usage.md#mcp",
+  "version": "4.1.1",
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "io.github.md01322574668-collab": {
+        "transportCapabilities": [
+          "stdio",
+          "streamable-http (local)"
+        ],
+        "readOnlyTools": 7,
+        "hostedRemote": false
+      }
+    }
+  }
+}

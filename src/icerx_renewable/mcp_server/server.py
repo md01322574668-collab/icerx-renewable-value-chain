@@ -18,10 +18,10 @@ def create_server() -> Any:
         raise ValueError(
             "The native server requires the optional mcp extra (official MCP SDK 2.x)."
         ) from None
-    from ..agents.auditor import audit
+    from ..agents.auditor import async_audit
     from ..agents.workflow import async_research
     from ..domain import scenarios
-    from ..services.observatory import compare, value_chain
+    from ..services.observatory import async_compare, async_value_chain, value_chain
 
     server = MCPServer(
         "icerx-renewable-value-chain",
@@ -33,7 +33,7 @@ def create_server() -> Any:
     )
 
     @server.tool(annotations=hints)
-    def get_value_chain_observations(
+    async def get_value_chain_observations(
         region: str = "US",
         from_year: int | None = None,
         to_year: int | None = None,
@@ -45,14 +45,16 @@ def create_server() -> Any:
             raise ValueError(
                 "MCP only exposes reference editions; use the dedicated service for online providers."
             )
-        return value_chain(region=region, from_year=from_year, to_year=to_year, source=source)
+        return await async_value_chain(region=region, from_year=from_year, to_year=to_year, source=source)
 
     @server.tool(annotations=hints)
-    def compare_renewable_buildout(
+    async def compare_renewable_buildout(
         region: str = "US", from_year: int = 2020, to_year: int = 2025, compare_region: str | None = None
     ) -> dict[str, Any]:
         """Compare like-for-like regional reference observations; scope/coverage boundaries apply."""
-        return compare(region=region, from_year=from_year, to_year=to_year, compare_region=compare_region)
+        return await async_compare(
+            region=region, from_year=from_year, to_year=to_year, compare_region=compare_region
+        )
 
     @server.tool(annotations=hints)
     def simulate_ai_datacenter_supply(
@@ -74,7 +76,7 @@ def create_server() -> Any:
         )
 
     @server.tool(annotations=hints)
-    def audit_energy_claim(
+    async def audit_energy_claim(
         claim_text: str | None = None,
         region: str | None = None,
         year: int | None = None,
@@ -84,7 +86,9 @@ def create_server() -> Any:
         scope: str | None = None,
     ) -> dict[str, Any]:
         """Verify a single explicit text or structured quantitative claim; ambiguity stays unresolved."""
-        return audit(claim_text, region=region, year=year, metric=metric, value=value, unit=unit, scope=scope)
+        return await async_audit(
+            claim_text, region=region, year=year, metric=metric, value=value, unit=unit, scope=scope
+        )
 
     @server.tool(annotations=hints)
     async def research_renewable(question: str) -> dict[str, Any]:

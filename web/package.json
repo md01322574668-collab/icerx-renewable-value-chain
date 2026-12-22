@@ -3,6 +3,7 @@
   "version": "4.1.1",
   "type": "module",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
   },

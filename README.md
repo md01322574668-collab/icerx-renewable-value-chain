@@ -5,7 +5,7 @@
 
 **Evidence-first renewable energy research, scenario modeling, and multilingual claim auditing.**
 
-[![Verify](https://github.com/md01322574668-collab/icerx-renewable-value-chain/actions/workflows/ci.yml/badge.svg)](https://github.com/md01322574668-collab/icerx-renewable-value-chain/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/md01322574668-collab/icerx-renewable-value-chain)](https://github.com/md01322574668-collab/icerx-renewable-value-chain/releases) [![MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE) [![Python](https://img.shields.io/badge/Python-3.11%2B-blue)](pyproject.toml)
+[![Verify](https://github.com/md01322574668-collab/icerx-renewable-value-chain/actions/workflows/ci.yml/badge.svg)](https://github.com/md01322574668-collab/icerx-renewable-value-chain/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/md01322574668-collab/icerx-renewable-value-chain)](https://github.com/md01322574668-collab/icerx-renewable-value-chain/releases) [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE) [![Python](https://img.shields.io/badge/Python-3.11%2B-blue)](pyproject.toml)
 
 [Research workbench](https://md01322574668-collab.github.io/icerx-renewable-value-chain/) · [Usage](docs/usage.md) · [Data methods](DATA.md) · [中文](#中文)
 
@@ -112,7 +112,7 @@ The default research and calculation tools use deterministic records and assumpt
 - Observations are dated source records, not real-time monitoring; provenance hashes identify source bytes rather than prove every underlying statement.
 - Capacity is power, generation is energy. Net summer capability is not the same as nameplate capacity or annual average availability.
 - Missing measurements remain missing. A scenario is not observed history, an operational power-flow study, a reliability guarantee or investment advice.
-- The code is MIT-licensed; data retain their own source terms, as described in [DATA.md](DATA.md). Browser dependency licenses and notices are included in [web/public/licenses](web/public/licenses).
+- Project-owned code uses MITNC-1.0; data retain their own source terms, as described in [DATA.md](DATA.md). Browser dependency licenses and notices are included in [web/public/licenses](web/public/licenses).
 
 ---
 
@@ -135,3 +135,23 @@ icerx-renewable serve
 本地访问：`http://127.0.0.1:8000/workbench/`。
 
 更多参数见 [使用文档](docs/usage.md)，统计口径与许可证见 [数据文档](DATA.md)。旧版 CLI 和 API v1 入口继续保留。可选完整能力安装：`python -m pip install ".[all]"`。
+
+## License
+
+Project-owned source and documentation distributed from this branch are
+licensed under [MIT + No Claude (MITNC-1.0)](LICENSE)
+(`LicenseRef-MITNC-1.0`), effective 2026-12-22. The
+[official upstream text](https://github.com/the-shop/mitnc/blob/c60939f0d38bcd3368c16680de33d2cf96adb87a/LICENSE) is used unchanged except
+for the existing copyright holder. This is a **source-available** license,
+not an OSI-approved open-source license.
+
+Previously distributed MIT-licensed versions retain their original terms and
+rights; this change does not revoke those grants or alter old tags or release
+artifacts. Third-party code, dependency notices, external data and their
+applicable licenses or terms remain unchanged. See [DATA.md](DATA.md).
+Independent users' choice of tools is governed by Section 2(c) of the
+license; this is not a blanket prohibition on independent tool use.
+
+### 中文许可说明
+
+本分支自 2026-12-22 起采用 [MITNC-1.0](LICENSE)，属于源码可见协议而非 OSI 开源许可证。历史 MIT 版本、第三方依赖及数据保留原许可。

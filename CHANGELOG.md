@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Adopt MITNC-1.0 for project-owned work; preserve earlier MIT grants and third-party terms.
+
 ## 4.1.1
 
 - Await native async reference comparison, observation and deterministic audit calls inside MCP tools.

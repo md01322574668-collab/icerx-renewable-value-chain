@@ -48,3 +48,10 @@ paths require the relevant gates; a validation-only dispatch is not a release.
 Make user-visible changes in CHANGELOG.md. Public documentation should explain
 current capabilities and boundaries, not describe every implementation step.
 Version tags and release assets are immutable; create a new tag for new content. See [verification and release automation](docs/release.md) for the workflow contract.
+
+## Contribution licensing
+By submitting new contributions for inclusion, you license only material
+you have the right to license under the project's [MITNC-1.0](LICENSE)
+terms. Disclose third-party material and keep its required notices; do not
+relicense upstream code or data without rights holder authorization.
+This applies to new submissions, not previous contributions retroactively.

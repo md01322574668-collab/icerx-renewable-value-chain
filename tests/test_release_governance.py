@@ -1,4 +1,5 @@
 """Version and artifact safety tests, without contacting GitHub."""
+
 import importlib.util
 import tomllib
 from pathlib import Path
@@ -20,7 +21,9 @@ def test_rejects_nonstable_tags(tag):
 
 
 def test_exact_release_version_has_notes():
-    project = tomllib.loads((Path(__file__).resolve().parents[1] / "pyproject.toml").read_text("utf-8"))["project"]
+    project = tomllib.loads((Path(__file__).resolve().parents[1] / "pyproject.toml").read_text("utf-8"))[
+        "project"
+    ]
     current = project["version"]
     notes = release.validate("v" + current)
     assert notes.strip()
@@ -29,7 +32,9 @@ def test_exact_release_version_has_notes():
         release.validate(f"v{major}.{minor}.{int(patch) + 1}")
 
 
-@pytest.mark.parametrize("name", ["../secret", "a/../../b", "/absolute", "a/.env", "a/key.pem", "a/node_modules/b"])
+@pytest.mark.parametrize(
+    "name", ["../secret", "a/../../b", "/absolute", "a/.env", "a/key.pem", "a/node_modules/b"]
+)
 def test_archive_member_path_rules(name):
     with pytest.raises(ValueError):
         release.safe_names([name])

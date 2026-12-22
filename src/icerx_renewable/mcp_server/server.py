@@ -23,7 +23,7 @@ def create_server() -> Any:
 
     server = MCPServer(
         "icerx-renewable-value-chain",
-        version="3.0.0",
+        version="4.0.0",
         instructions="Read-only, source-bound renewable observations and hypothetical planning. No external model calls, arbitrary files, arbitrary URLs, trades, or guaranteed supply predictions.",
     )
     hints = ToolAnnotations(
@@ -88,6 +88,33 @@ def create_server() -> Any:
     def research_renewable(question: str) -> dict[str, Any]:
         """Run the offline planner/analyst/modeler/auditor pipeline, without an LLM."""
         return research(question)
+
+    @server.tool(annotations=hints)
+    def run_sensitivity_analysis(trials: int = 200, seed: int = 42) -> dict[str, Any]:
+        """Seeded annual scenario assumption sensitivity, not forecasts."""
+        from ..domain.sensitivity import SensitivityInputs, sample_sensitivity
+
+        return sample_sensitivity(SensitivityInputs(trials=trials, seed=seed))
+
+    @server.tool(annotations=hints)
+    def simulate_hourly_grid_dispatch(
+        load_mw: float = 100,
+        solar_capacity_mw: float = 120,
+        wind_capacity_mw: float = 80,
+        battery_power_mw: float = 30,
+        battery_energy_mwh: float = 120,
+        roundtrip_efficiency_pct: float = 85,
+    ) -> dict[str, Any]:
+        """Abstract representative-day single-bus dispatch; no real grid or operational data."""
+        from decimal import Decimal
+
+        from ..services.grid import SyntheticGridInputs, run_synthetic_dispatch
+
+        return run_synthetic_dispatch(
+            SyntheticGridInputs(
+                **{k: Decimal(str(v)) for k, v in locals().items() if isinstance(v, (int, float))}
+            )
+        )
 
     @server.resource("renewable://reference/us-eia-2006-2025", mime_type="application/json")
     def us_eia_reference() -> str:

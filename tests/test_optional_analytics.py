@@ -1,4 +1,5 @@
 """Optional analytics tests, synthetic fixtures explicitly local to tests."""
+
 from __future__ import annotations
 
 from copy import deepcopy
@@ -13,18 +14,38 @@ pytest.importorskip("duckdb")
 
 def fixture_envelope(region: str = "US", scope: str = "utility scale") -> dict[str, Any]:
     return {
-        "kind": "observed", "region": region, "scope": scope, "methodology_note": "Synthetic test fixture only",
-        "warnings": [], "sources": [{
-            "provider": "test-fixture", "dataset_id": "sample", "mode": "local-snapshot",
-            "source_url": "https://example.org/synthetic-fixture", "sha256": "0" * 64,
-        }],
-        "data": {"observations": [
-            {"year": 2024, "wind": {"generation_twh": "10.10000001"},
-             "solar": {"generation_twh": "20.00000000"}, "total_generation_twh": "100",
-             "total_emissions_mtco2e": "4"},
-            {"year": 2025, "wind": {"generation_twh": "0"}, "solar": {"generation_twh": None},
-             "total_generation_twh": "100", "total_emissions_mtco2e": None},
-        ]},
+        "kind": "observed",
+        "region": region,
+        "scope": scope,
+        "methodology_note": "Synthetic test fixture only",
+        "warnings": [],
+        "sources": [
+            {
+                "provider": "test-fixture",
+                "dataset_id": "sample",
+                "mode": "local-snapshot",
+                "source_url": "https://example.org/synthetic-fixture",
+                "sha256": "0" * 64,
+            }
+        ],
+        "data": {
+            "observations": [
+                {
+                    "year": 2024,
+                    "wind": {"generation_twh": "10.10000001"},
+                    "solar": {"generation_twh": "20.00000000"},
+                    "total_generation_twh": "100",
+                    "total_emissions_mtco2e": "4",
+                },
+                {
+                    "year": 2025,
+                    "wind": {"generation_twh": "0"},
+                    "solar": {"generation_twh": None},
+                    "total_generation_twh": "100",
+                    "total_emissions_mtco2e": None,
+                },
+            ]
+        },
     }
 
 
@@ -70,7 +91,9 @@ def test_missing_pair_is_null_not_zero() -> None:
     assert g["total_electricity_emissions_mtco2e_sum"] is None
 
 
-@pytest.mark.parametrize("url", ["https://u:p@example.org/path", "http://example.org", "https://example.org?api_key=test"])
+@pytest.mark.parametrize(
+    "url", ["https://u:p@example.org/path", "http://example.org", "https://example.org?api_key=test"]
+)
 def test_credential_or_downgraded_source_rejected(url: str) -> None:
     data = fixture_envelope()
     data["sources"][0]["source_url"] = url
@@ -97,12 +120,19 @@ def test_actual_ember_reference_retains_raw_source_fingerprint() -> None:
     ref = reference()
     docs = []
     for region in ("US", "CN"):
-        docs.append({
-            "kind": "observed", "region": region, "scope": "all sectors",
-            "methodology_note": "Ember normalized dataset", "warnings": [],
-            "sources": [ref.source.model_dump(mode="json")],
-            "data": {"observations": [r.model_dump(mode="json") for r in ref.regions[region].observations]},
-        })
+        docs.append(
+            {
+                "kind": "observed",
+                "region": region,
+                "scope": "all sectors",
+                "methodology_note": "Ember normalized dataset",
+                "warnings": [],
+                "sources": [ref.source.model_dump(mode="json")],
+                "data": {
+                    "observations": [r.model_dump(mode="json") for r in ref.regions[region].observations]
+                },
+            }
+        )
     result = summarize_observations(docs, from_year=2024, to_year=2025)
     assert result["region"] == "MULTIPLE"
     assert len(result["data"]["groups"]) == 2

@@ -7,31 +7,24 @@ does not enable redirects, persist response files, or use a shared API key.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 from collections import defaultdict
 from datetime import UTC, datetime
 from decimal import Decimal
 from hashlib import sha256
-from typing import Any
 from urllib.parse import urlencode
-from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from icerx_renewable.domain.models import Observation, SourceArtifact, Technology
 
 from .ember import decimal_or_none
+from .http_client import ALLOWED_HOSTS, AsyncHTTPClient
 
 SOURCE_URL = "https://api.eia.gov/v2/electricity/electric-power-operational-data/data/"
 MAX_BYTES = 8 * 1024 * 1024
 FUELS = {"ALL": "total", "WND": "wind", "SUN": "solar"}
 SCOPE = "eia-923-all-sectors"
-
-
-class NoRedirect(HTTPRedirectHandler):
-    """Credential-bearing requests may never be redirected, even within EIA."""
-
-    def redirect_request(self, req: Any, fp: Any, code: Any, msg: Any, headers: Any, newurl: Any) -> None:
-        return None
 
 
 def parse_response(raw: bytes, *, start: int, end: int) -> tuple[tuple[Observation, ...], bytes]:
@@ -122,7 +115,7 @@ def parse_response(raw: bytes, *, start: int, end: int) -> tuple[tuple[Observati
 class EIAV2Provider:
     provider_id = "us_eia_v2"
 
-    def load(
+    async def async_load(
         self, *, start: int = 2001, end: int = 2025, api_key: str | None = None
     ) -> tuple[tuple[Observation, ...], SourceArtifact]:
         if not 2001 <= start <= end <= 2100 or end - start > 99:
@@ -143,13 +136,18 @@ class EIAV2Provider:
             ("end", str(end)),
             ("length", "5000"),
         ]
-        request = Request(
-            SOURCE_URL + "?" + urlencode(params), headers={"User-Agent": "icerx-renewables/3.0"}
-        )
         try:
-            with build_opener(NoRedirect).open(request, timeout=20) as response:
-                raw = response.read(MAX_BYTES + 1)
-        except (OSError, ValueError):
+            result = await AsyncHTTPClient(
+                allowed_hosts=ALLOWED_HOSTS["us_eia_v2"],
+                max_bytes=MAX_BYTES,
+                max_redirects=0,
+                attempts=1,
+                request_timeout=20,
+            ).fetch(SOURCE_URL + "?" + urlencode(params))
+            if result.payload is None:
+                raise ValueError("Missing representation")
+            raw = result.payload
+        except Exception:
             raise RuntimeError("EIA API v2 unavailable; verify configured key and service status") from None
         try:
             observations, canonical = parse_response(raw, start=start, end=end)
@@ -167,3 +165,8 @@ class EIAV2Provider:
             note="SHA-256 of canonical normalized observations, not raw API response; EIA may echo user API keys in raw response, which is discarded. Scope is national all sectors in Form EIA-923, with generation only; annual records may be revised.",
         )
         return observations, source
+
+    def load(
+        self, *, start: int = 2001, end: int = 2025, api_key: str | None = None
+    ) -> tuple[tuple[Observation, ...], SourceArtifact]:
+        return asyncio.run(self.async_load(start=start, end=end, api_key=api_key))

@@ -19,7 +19,7 @@ import httpx
 ALLOWED_HOSTS: dict[str, set[str]] = {
     "us_eia_mer": {"www.eia.gov"},
     "us_eia_v2": {"api.eia.gov"},
-    "ember_global": {"storage.googleapis.com", "ember-energy.org"},
+    "ember_global": {"storage.googleapis.com", "ember-energy.org", "files.ember-energy.org"},
     "nrel_atb": {"oedi-data-lake.s3.amazonaws.com", "atb.nrel.gov"},
 }
 _REDIRECTS = frozenset({301, 302, 303, 307, 308})

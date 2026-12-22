@@ -144,3 +144,16 @@ icerx-renewable grid
 The `planned` and `costs` commands expose source-dated national plans and representative modeled technology benchmarks, separate from observations. The sensitivity runner repeats the annual-energy calculation for independent uniform draws from explicit capacity-factor ranges; its quantiles are sample summaries, not calibrated probabilities. The optional `analytics` and `grid` commands require their respective extras. Grid dispatch uses only a synthetic abstract aggregate example, not actual topology or operational data.
 
 Corresponding REST endpoints include `GET /api/v2/planned-capacity`, `GET /api/v2/cost-benchmarks`, and `POST /api/v2/simulate/sensitivity` (default JSON body `{}`; accepts a nested `scenario`, factor-range bounds, trials and seed).
+
+
+## V4 research extensions
+
+`POST /api/v2/audit` accepts structured comparison operators `exact`, `approx`, `at_least`, `at_most`, or bounded Chinese/English text (one supported region, year, metric and number). US uses the utility-scale reference; other supported areas use Ember's all-sector reference. An unstated scope outside the US is interpreted as the selected Ember edition, never a wider population. The compatibility verdict VERIFIED maps to status SUPPORTED.
+
+`POST /api/v2/audit/card.svg` returns a source-bound SVG, with client-side PNG export.
+
+`POST /api/v2/research` accepts up to four regions and a ten-year range. Cross-region comparisons use a single Ember edition. Optional explicit model mode supports operator-configured `ICERX_MODEL` identifiers for supported PydanticAI providers; numeric narrative citations are checked against the evidence catalogue. No configured model is called by default.
+
+`POST /api/v2/sensitivity` accepts bounded seeded assumption ranges. `POST /api/v2/grid/dispatch` invokes PyPSA/HiGHS on a synthetic representative day with no actual grid topology; install the `grid` extra for the latter. Both are exposed as read-only MCP tools. Missing optional dependencies return a service error, not a fabricated result.
+
+Install the `all` extra to enable optional integrations. No PyPI listing or external registry is implied by the repository command.

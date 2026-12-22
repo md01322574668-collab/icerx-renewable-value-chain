@@ -6,23 +6,24 @@ build-backend = "setuptools.build_meta"
 license = "MIT"
 license-files = ["LICENSE"]
 name = "renewable-value-chain"
-version = "3.0.0"
+version = "4.0.0"
 description = "Evidence-first renewable value-chain research, energy scenarios, claim auditing and MCP"
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [{name = "Charlotte Taylor"}]
 dependencies = [
   "fastapi>=0.115,<1", "pydantic>=2.10,<3", "uvicorn>=0.30,<1",
-  "httpx[socks]>=0.28,<1", "filelock>=3.16,<4", "tenacity>=9,<10",
+  "httpx[socks]>=0.28,<1", "filelock>=3.16,<4",
   "typer>=0.15,<1", "rich>=13,<15",
 ]
 
 [project.optional-dependencies]
 mcp = ["mcp>=2.3,<3"]
-agent = ["pydantic-ai-slim[openai]>=2,<3"]
+agent = ["pydantic-ai-slim[openai,google,anthropic]>=2,<3"]
 analytics = ["duckdb>=1.1,<3"]
 grid = ["pypsa>=1,<2"]
-dev = ["pytest>=8,<10", "pytest-asyncio>=0.24,<2", "pytest-cov>=6,<8", "hypothesis>=6.120,<7", "respx>=0.22,<1", "ruff>=0.12,<1", "mypy>=1.14,<2", "build>=1.2,<2", "mcp>=2.3,<3", "pydantic-ai-slim[openai]>=2,<3"]
+all = ["mcp>=2.3,<3", "pydantic-ai-slim[openai,google,anthropic]>=2,<3", "duckdb>=1.1,<3", "pypsa>=1,<2"]
+dev = ["pytest>=8,<10", "pytest-asyncio>=0.24,<2", "pytest-cov>=6,<8", "hypothesis>=6.120,<7", "respx>=0.22,<1", "ruff>=0.12,<1", "mypy>=1.14,<2", "build>=1.2,<2", "mcp>=2.3,<3", "pydantic-ai-slim[openai,google,anthropic]>=2,<3"]
 
 [project.urls]
 Homepage = "https://github.com/md01322574668-collab/icerx-renewable-value-chain"
@@ -46,7 +47,7 @@ namespaces = false
 
 [tool.setuptools.package-data]
 "renewable_assets" = ["*.json"]
-"icerx_renewable" = ["assets/*.json", "assets/web_dist/*", "assets/web_dist/assets/*", "assets/web_dist/data/*"]
+"icerx_renewable" = ["assets/*.json", "assets/web_dist/*", "assets/web_dist/assets/*", "assets/web_dist/data/*", "assets/web_dist/licenses/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -63,11 +64,7 @@ select = ["E4", "E7", "E9", "F", "I", "UP"]
 [tool.ruff.lint.per-file-ignores]
 "src/renewable_value_chain.py" = ["F401"]
 [tool.mypy]
-python_version = "3.11"
+python_version = "3.12"
 strict = true
 ignore_missing_imports = true
-files = ["src/icerx_renewable"]
-
-[[tool.mypy.overrides]]
-module = ["renewable_domain", "renewable_service", "renewable_eia", "renewable_api", "renewable_reference", "renewable_value_chain", "renewable_planning"]
-ignore_errors = true
+files = ["src"]

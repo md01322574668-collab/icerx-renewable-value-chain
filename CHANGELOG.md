@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.0.0
+
+- Introduce cross-region claim and research support, native async research API and flat source-bound CSV.
+- Add advanced sensitivity and representative-day dispatch tools and interactive research views.
+- Modernize chart components, Chinese localization and dependency locking.
+
+
 ## 3.0.0
 
 - Introduce the packaged renewable research domain, source adapters and provenance-aware observation and comparison contracts.

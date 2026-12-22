@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "icerx-renewable": {
+      "command": "uvx",
+      "args": ["--from", "renewable-value-chain[all] @ git+https://github.com/md01322574668-collab/icerx-renewable-value-chain.git", "icerx-renewable", "mcp", "--transport", "stdio"]
+    }
+  }
+}

@@ -15,14 +15,56 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 SOLAR_PROFILE = (
-    0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.05, 0.15,
-    0.35, 0.60, 0.80, 0.95, 1.0, 0.95, 0.80, 0.60,
-    0.35, 0.15, 0.05, 0.0, 0.0, 0.0, 0.0, 0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.05,
+    0.15,
+    0.35,
+    0.60,
+    0.80,
+    0.95,
+    1.0,
+    0.95,
+    0.80,
+    0.60,
+    0.35,
+    0.15,
+    0.05,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
 )
 WIND_PROFILE = (
-    0.55, 0.60, 0.65, 0.70, 0.65, 0.60, 0.50, 0.45,
-    0.40, 0.35, 0.30, 0.30, 0.30, 0.35, 0.40, 0.45,
-    0.50, 0.55, 0.60, 0.65, 0.70, 0.65, 0.60, 0.55,
+    0.55,
+    0.60,
+    0.65,
+    0.70,
+    0.65,
+    0.60,
+    0.50,
+    0.45,
+    0.40,
+    0.35,
+    0.30,
+    0.30,
+    0.30,
+    0.35,
+    0.40,
+    0.45,
+    0.50,
+    0.55,
+    0.60,
+    0.65,
+    0.70,
+    0.65,
+    0.60,
+    0.55,
 )
 
 
@@ -83,19 +125,49 @@ def run_synthetic_dispatch(inputs: SyntheticGridInputs | None = None) -> dict[st
         network.add("Carrier", carrier)
     network.add("Bus", "abstract-single-bus", carrier="electricity")
     network.add("Load", "constant-load", bus="abstract-single-bus", p_set=load)
-    network.add("Generator", "synthetic-solar", bus="abstract-single-bus", carrier="synthetic-solar",
-                p_nom=solar, p_max_pu=pd.Series(SOLAR_PROFILE, index=snapshots), marginal_cost=0.0)
-    network.add("Generator", "synthetic-wind", bus="abstract-single-bus", carrier="synthetic-wind",
-                p_nom=wind, p_max_pu=pd.Series(WIND_PROFILE, index=snapshots), marginal_cost=0.0)
-    network.add("Generator", "abstract-backup", bus="abstract-single-bus", carrier="abstract-backup",
-                p_nom=load, marginal_cost=1.0)
+    network.add(
+        "Generator",
+        "synthetic-solar",
+        bus="abstract-single-bus",
+        carrier="synthetic-solar",
+        p_nom=solar,
+        p_max_pu=pd.Series(SOLAR_PROFILE, index=snapshots),
+        marginal_cost=0.0,
+    )
+    network.add(
+        "Generator",
+        "synthetic-wind",
+        bus="abstract-single-bus",
+        carrier="synthetic-wind",
+        p_nom=wind,
+        p_max_pu=pd.Series(WIND_PROFILE, index=snapshots),
+        marginal_cost=0.0,
+    )
+    network.add(
+        "Generator",
+        "abstract-backup",
+        bus="abstract-single-bus",
+        carrier="abstract-backup",
+        p_nom=load,
+        marginal_cost=1.0,
+    )
     if power:
-        network.add("StorageUnit", "battery", bus="abstract-single-bus", carrier="battery", p_nom=power,
-                    max_hours=energy/power, efficiency_store=efficiency, efficiency_dispatch=efficiency,
-                    cyclic_state_of_charge=True, marginal_cost=0.001)
+        network.add(
+            "StorageUnit",
+            "battery",
+            bus="abstract-single-bus",
+            carrier="battery",
+            p_nom=power,
+            max_hours=energy / power,
+            efficiency_store=efficiency,
+            efficiency_dispatch=efficiency,
+            cyclic_state_of_charge=True,
+            marginal_cost=0.001,
+        )
 
     status, condition = network.optimize(
-        solver_name="highs", solver_options={"threads": 1, "output_flag": False},
+        solver_name="highs",
+        solver_options={"threads": 1, "output_flag": False},
         include_objective_constant=False,
     )
     if status != "ok" or condition != "optimal":
@@ -114,8 +186,10 @@ def run_synthetic_dispatch(inputs: SyntheticGridInputs | None = None) -> dict[st
 
     available_solar = [solar * item for item in SOLAR_PROFILE]
     available_wind = [wind * item for item in WIND_PROFILE]
-    balance = [s + w + b + d - c - load for s, w, b, d, c in
-               zip(solar_output, wind_output, backup, discharged, charged, strict=True)]
+    balance = [
+        s + w + b + d - c - load
+        for s, w, b, d, c in zip(solar_output, wind_output, backup, discharged, charged, strict=True)
+    ]
     error = max(abs(delta) for delta in balance)
     if error > max(1e-5, load * 1e-7):
         raise RuntimeError("Synthetic result violates its one-bus energy balance.")
@@ -130,20 +204,34 @@ def run_synthetic_dispatch(inputs: SyntheticGridInputs | None = None) -> dict[st
         "Energy generated is not necessarily clean-load attribution; storage and backup are not source-traced.",
         "These 24 hours cannot be annualized without externally justified sampling and demand profiles.",
     ]
-    rows = [{
-        "hour": i, "load_mw": _number(load), "solar_dispatch_mw": _number(solar_output[i]),
-        "wind_dispatch_mw": _number(wind_output[i]), "backup_mw": _number(backup[i]),
-        "battery_charge_mw": _number(charged[i]), "battery_discharge_mw": _number(discharged[i]),
-        "battery_state_mwh": _number(state[i]),
-        "available_solar_mw": _number(available_solar[i]), "available_wind_mw": _number(available_wind[i]),
-    } for i in range(24)]
+    rows = [
+        {
+            "hour": i,
+            "load_mw": _number(load),
+            "solar_dispatch_mw": _number(solar_output[i]),
+            "wind_dispatch_mw": _number(wind_output[i]),
+            "backup_mw": _number(backup[i]),
+            "battery_charge_mw": _number(charged[i]),
+            "battery_discharge_mw": _number(discharged[i]),
+            "battery_state_mwh": _number(state[i]),
+            "available_solar_mw": _number(available_solar[i]),
+            "available_wind_mw": _number(available_wind[i]),
+        }
+        for i in range(24)
+    ]
     return {
-        "kind": "scenario", "region": "SYNTHETIC", "scope": "abstract representative day",
+        "kind": "scenario",
+        "region": "SYNTHETIC",
+        "scope": "abstract representative day",
         "methodology_note": "PyPSA linear dispatch, 24 one-hour periods, cyclic battery, fixed synthetic profiles.",
-        "warnings": warnings, "sources": [],
+        "warnings": warnings,
+        "sources": [],
         "data": {
-            "assumptions": assumed.model_dump(mode="json"), "solver": "HiGHS", "status": "optimal",
-            "period_hours": 24, "demand_mwh": _number(load * 24),
+            "assumptions": assumed.model_dump(mode="json"),
+            "solver": "HiGHS",
+            "status": "optimal",
+            "period_hours": 24,
+            "demand_mwh": _number(load * 24),
             "renewable_potential_mwh": _number(potential),
             "renewable_generation_mwh": _number(delivered_renewable),
             "renewable_curtailment_mwh": _number(curtailment),
@@ -151,6 +239,7 @@ def run_synthetic_dispatch(inputs: SyntheticGridInputs | None = None) -> dict[st
             "battery_charge_mwh": _number(math.fsum(charged)),
             "battery_discharge_mwh": _number(math.fsum(discharged)),
             "battery_conversion_loss_mwh": _number(loss),
-            "maximum_balance_error_mw": _number(error), "hourly": rows,
+            "maximum_balance_error_mw": _number(error),
+            "hourly": rows,
         },
     }

@@ -1,0 +1,395 @@
+{
+  "grid": {
+    "kind": "scenario",
+    "region": "SYNTHETIC",
+    "scope": "abstract representative day",
+    "methodology_note": "PyPSA linear dispatch, 24 one-hour periods, cyclic battery, fixed synthetic profiles.",
+    "warnings": [
+      "Hypothetical synthetic one-day profiles, not observed data, a market forecast, or operational advice.",
+      "Single bus: no network topology, voltage, outages, transmission constraints, or actual grid stability modelling.",
+      "Backup is an abstract balancing resource; the objective is illustrative, not a currency cost.",
+      "Energy generated is not necessarily clean-load attribution; storage and backup are not source-traced.",
+      "These 24 hours cannot be annualized without externally justified sampling and demand profiles."
+    ],
+    "sources": [],
+    "data": {
+      "assumptions": {
+        "load_mw": "100",
+        "solar_capacity_mw": "120",
+        "wind_capacity_mw": "80",
+        "battery_power_mw": "30",
+        "battery_energy_mwh": "120",
+        "roundtrip_efficiency_pct": "85"
+      },
+      "solver": "HiGHS",
+      "status": "optimal",
+      "period_hours": 24,
+      "demand_mwh": "2400.000000",
+      "renewable_potential_mwh": "1804.000000",
+      "renewable_generation_mwh": "1754.158275",
+      "renewable_curtailment_mwh": "49.841725",
+      "backup_generation_mwh": "665.365467",
+      "battery_charge_mwh": "130.158275",
+      "battery_discharge_mwh": "110.634533",
+      "battery_conversion_loss_mwh": "19.523741",
+      "maximum_balance_error_mw": "0.000000",
+      "hourly": [
+        {
+          "hour": 0,
+          "load_mw": "100.000000",
+          "solar_dispatch_mw": "0.000000",
+          "wind_dispatch_mw": "44.000000",
+          "backup_mw": "56.000000",
+          "battery_charge_mw": "0.000000",
+          "battery_discharge_mw": "0.000000",
+          "battery_state_mwh": "0.000000",
+          "available_solar_mw": "0.000000",
+          "available_wind_mw": "44.000000"
+        },
+        {
+          "hour": 1,
+          "load_mw": "100.000000",
+          "solar_dispatch_mw": "0.000000",
+          "wind_dispatch_mw": "48.000000",
+          "backup_mw": "52.000000",
+          "battery_charge_mw": "0.000000",
+          "battery_discharge_mw": "0.000000",
+          "battery_state_mwh": "0.000000",
+          "available_solar_mw": "0.000000",
+          "available_wind_mw": "48.000000"
+        },
+        {
+          "hour": 2,
+          "load_mw": "100.000000",
+          "solar_dispatch_mw": "0.000000",
+          "wind_dispatch_mw": "52.000000",
+          "backup_mw": "48.000000",
+          "battery_charge_mw": "0.000000",
+          "battery_discharge_mw": "0.000000",
+          "battery_state_mwh": "0.000000",
+          "available_solar_mw": "0.000000",
+          "available_wind_mw": "52.000000"
+        },
+        {
+          "hour": 3,
+          "load_mw": "100.000000",
+          "solar_dispatch_mw": "0.000000",
+          "wind_dispatch_mw": "56.000000",
+          "backup_mw": "44.000000",
+          "battery_charge_mw": "0.000000",
+          "battery_discharge_mw": "0.000000",
+          "battery_state_mwh": "0.000000",
+          "available_solar_mw": "0.000000",
+          "available_wind_mw": "56.000000"
+        },
+        {
+          "hour": 4,
+          "load_mw": "100.000000",
+          "solar_dispatch_mw": "0.000000",
+          "wind_dispatch_mw": "52.000000",
+          "backup_mw": "48.000000",
+          "battery_charge_mw": "0.000000",
+          "battery_discharge_mw": "0.000000",
+          "battery_state_mwh": "0.000000",
+          "available_solar_mw": "0.000000",
+          "available_wind_mw": "52.000000"
+        },
+        {
+          "hour": 5,
+          "load_mw": "100.000000",
+          "solar_dispatch_mw": "0.000000",
+          "wind_dispatch_mw": "48.000000",
+          "backup_mw": "52.000000",
+          "battery_charge_mw": "0.000000",
+          "battery_discharge_mw": "0.000000",
+          "battery_state_mwh": "0.000000",
+          "available_solar_mw": "0.000000",
+          "available_wind_mw": "48.000000"
+        },
+        {
+          "hour": 6,
+          "load_mw": "100.000000",
+          "solar_dispatch_mw": "6.000000",
+          "wind_dispatch_mw": "40.000000",
+          "backup_mw": "54.000000",
+          "battery_charge_mw": "0.000000",
+          "battery_discharge_mw": "0.000000",
+          "battery_state_mwh": "0.000000",
+          "available_solar_mw": "6.000000",
+          "available_wind_mw": "40.000000"
+        },
+        {
+          "hour": 7,
+          "load_mw": "100.000000",
+          "solar_dispatch_mw": "18.000000",
+          "wind_dispatch_mw": "36.000000",
+          "backup_mw": "46.000000",
+          "battery_charge_mw": "0.000000",
+          "battery_discharge_mw": "0.000000",
+          "battery_state_mwh": "0.000000",
+          "available_solar_mw": "18.000000",
+          "available_wind_mw": "36.000000"
+        },
+        {
+          "hour": 8,
+          "load_mw": "100.000000",
+          "solar_dispatch_mw": "42.000000",
+          "wind_dispatch_mw": "32.000000",
+          "backup_mw": "26.000000",
+          "battery_charge_mw": "0.000000",
+          "battery_discharge_mw": "0.000000",
+          "battery_state_mwh": "0.000000",
+          "available_solar_mw": "42.000000",
+          "available_wind_mw": "32.000000"
+        },
+        {
+          "hour": 9,
+          "load_mw": "100.000000",
+          "solar_dispatch_mw": "72.000000",
+          "wind_dispatch_mw": "28.000000",
+          "backup_mw": "0.000000",
+          "battery_charge_mw": "0.000000",
+          "battery_discharge_mw": "0.000000",
+          "battery_state_mwh": "0.000000",
+          "available_solar_mw": "72.000000",
+          "available_wind_mw": "28.000000"
+        },
+        {
+          "hour": 10,
+          "load_mw": "100.000000",
+          "solar_dispatch_mw": "80.158275",
+          "wind_dispatch_mw": "24.000000",
+          "backup_mw": "0.000000",
+          "battery_charge_mw": "4.158275",
+          "battery_discharge_mw": "0.000000",
+          "battery_state_mwh": "3.833740",
+          "available_solar_mw": "96.000000",
+          "available_wind_mw": "24.000000"
+        },
+        {
+          "hour": 11,
+          "load_mw": "100.000000",
+          "solar_dispatch_mw": "106.000000",
+          "wind_dispatch_mw": "24.000000",
+          "backup_mw": "0.000000",
+          "battery_charge_mw": "30.000000",
+          "battery_discharge_mw": "0.000000",
+          "battery_state_mwh": "31.492373",
+          "available_solar_mw": "114.000000",
+          "available_wind_mw": "24.000000"
+        },
+        {
+          "hour": 12,
+          "load_mw": "100.000000",
+          "solar_dispatch_mw": "106.000000",
+          "wind_dispatch_mw": "24.000000",
+          "backup_mw": "0.000000",
+          "battery_charge_mw": "30.000000",
+          "battery_discharge_mw": "0.000000",
+          "battery_state_mwh": "59.151007",
+          "available_solar_mw": "120.000000",
+          "available_wind_mw": "24.000000"
+        },
+        {
+          "hour": 13,
+          "load_mw": "100.000000",
+          "solar_dispatch_mw": "102.000000",
+          "wind_dispatch_mw": "28.000000",
+          "backup_mw": "0.000000",
+          "battery_charge_mw": "30.000000",
+          "battery_discharge_mw": "0.000000",
+          "battery_state_mwh": "86.809640",
+          "available_solar_mw": "114.000000",
+          "available_wind_mw": "28.000000"
+        },
+        {
+          "hour": 14,
+          "load_mw": "100.000000",
+          "solar_dispatch_mw": "96.000000",
+          "wind_dispatch_mw": "32.000000",
+          "backup_mw": "0.000000",
+          "battery_charge_mw": "28.000000",
+          "battery_discharge_mw": "0.000000",
+          "battery_state_mwh": "112.624364",
+          "available_solar_mw": "96.000000",
+          "available_wind_mw": "32.000000"
+        },
+        {
+          "hour": 15,
+          "load_mw": "100.000000",
+          "solar_dispatch_mw": "72.000000",
+          "wind_dispatch_mw": "36.000000",
+          "backup_mw": "0.000000",
+          "battery_charge_mw": "8.000000",
+          "battery_discharge_mw": "0.000000",
+          "battery_state_mwh": "120.000000",
+          "available_solar_mw": "72.000000",
+          "available_wind_mw": "36.000000"
+        },
+        {
+          "hour": 16,
+          "load_mw": "100.000000",
+          "solar_dispatch_mw": "42.000000",
+          "wind_dispatch_mw": "40.000000",
+          "backup_mw": "0.000000",
+          "battery_charge_mw": "0.000000",
+          "battery_discharge_mw": "18.000000",
+          "battery_state_mwh": "100.476259",
+          "available_solar_mw": "42.000000",
+          "available_wind_mw": "40.000000"
+        },
+        {
+          "hour": 17,
+          "load_mw": "100.000000",
+          "solar_dispatch_mw": "18.000000",
+          "wind_dispatch_mw": "44.000000",
+          "backup_mw": "8.000000",
+          "battery_charge_mw": "0.000000",
+          "battery_discharge_mw": "30.000000",
+          "battery_state_mwh": "67.936690",
+          "available_solar_mw": "18.000000",
+          "available_wind_mw": "44.000000"
+        },
+        {
+          "hour": 18,
+          "load_mw": "100.000000",
+          "solar_dispatch_mw": "6.000000",
+          "wind_dispatch_mw": "48.000000",
+          "backup_mw": "16.000000",
+          "battery_charge_mw": "0.000000",
+          "battery_discharge_mw": "30.000000",
+          "battery_state_mwh": "35.397121",
+          "available_solar_mw": "6.000000",
+          "available_wind_mw": "48.000000"
+        },
+        {
+          "hour": 19,
+          "load_mw": "100.000000",
+          "solar_dispatch_mw": "0.000000",
+          "wind_dispatch_mw": "52.000000",
+          "backup_mw": "18.000000",
+          "battery_charge_mw": "0.000000",
+          "battery_discharge_mw": "30.000000",
+          "battery_state_mwh": "2.857553",
+          "available_solar_mw": "0.000000",
+          "available_wind_mw": "52.000000"
+        },
+        {
+          "hour": 20,
+          "load_mw": "100.000000",
+          "solar_dispatch_mw": "0.000000",
+          "wind_dispatch_mw": "56.000000",
+          "backup_mw": "41.365467",
+          "battery_charge_mw": "0.000000",
+          "battery_discharge_mw": "2.634533",
+          "battery_state_mwh": "0.000000",
+          "available_solar_mw": "0.000000",
+          "available_wind_mw": "56.000000"
+        },
+        {
+          "hour": 21,
+          "load_mw": "100.000000",
+          "solar_dispatch_mw": "0.000000",
+          "wind_dispatch_mw": "52.000000",
+          "backup_mw": "48.000000",
+          "battery_charge_mw": "0.000000",
+          "battery_discharge_mw": "0.000000",
+          "battery_state_mwh": "0.000000",
+          "available_solar_mw": "0.000000",
+          "available_wind_mw": "52.000000"
+        },
+        {
+          "hour": 22,
+          "load_mw": "100.000000",
+          "solar_dispatch_mw": "0.000000",
+          "wind_dispatch_mw": "48.000000",
+          "backup_mw": "52.000000",
+          "battery_charge_mw": "0.000000",
+          "battery_discharge_mw": "0.000000",
+          "battery_state_mwh": "0.000000",
+          "available_solar_mw": "0.000000",
+          "available_wind_mw": "48.000000"
+        },
+        {
+          "hour": 23,
+          "load_mw": "100.000000",
+          "solar_dispatch_mw": "0.000000",
+          "wind_dispatch_mw": "44.000000",
+          "backup_mw": "56.000000",
+          "battery_charge_mw": "0.000000",
+          "battery_discharge_mw": "0.000000",
+          "battery_state_mwh": "0.000000",
+          "available_solar_mw": "0.000000",
+          "available_wind_mw": "44.000000"
+        }
+      ]
+    }
+  },
+  "sensitivity": {
+    "kind": "scenario",
+    "region": "HYPOTHETICAL",
+    "scope": "annual-energy-assumption-sensitivity",
+    "methodology_note": "Independent uniform capacity-factor draws, fixed operator ranges and seed; annual energy formulas repeated for each sample. Linear interpolated sample quantiles.",
+    "warnings": [
+      "Assumption sensitivity, not calibrated market/weather uncertainty, forecast or reliability assessment.",
+      "All omitted cost fields remain null."
+    ],
+    "sources": [],
+    "data": {
+      "inputs": {
+        "scenario": {
+          "year": 2025,
+          "load_mw": "500",
+          "target_clean_pct": "80",
+          "solar_share_pct": "60",
+          "solar_cf_pct": "24",
+          "wind_cf_pct": "36",
+          "bess_hours": "4",
+          "roundtrip_efficiency_pct": "85",
+          "curtailment_pct": "0",
+          "storage_share_pct": "25",
+          "solar_capex_low_usd_per_kw": null,
+          "solar_capex_high_usd_per_kw": null,
+          "wind_capex_low_usd_per_kw": null,
+          "wind_capex_high_usd_per_kw": null,
+          "bess_capex_low_usd_per_kwh": null,
+          "bess_capex_high_usd_per_kwh": null,
+          "annual_fixed_opex_usd": null,
+          "variable_opex_usd_per_mwh": null,
+          "discount_rate_pct": null,
+          "asset_lifetime_years": null,
+          "displaced_grid_emissions_kgco2_per_mwh": null,
+          "renewable_emissions_kgco2_per_mwh": null
+        },
+        "solar_cf_low_pct": "18",
+        "solar_cf_high_pct": "30",
+        "wind_cf_low_pct": "28",
+        "wind_cf_high_pct": "44",
+        "trials": 200,
+        "seed": 42
+      },
+      "bands": {
+        "solar_capacity_gw": {
+          "p5": "0.8457590539556333333674517559",
+          "p50": "1.054425602722601633352957326",
+          "p95": "1.335864982207951828963478896"
+        },
+        "wind_capacity_gw": {
+          "p5": "0.3882735858708894667273455048",
+          "p50": "0.4579998018162432499472210256",
+          "p95": "0.5773071542561901320768657005"
+        },
+        "capex_low_usd": null,
+        "capex_high_usd": null,
+        "lcoe_low_usd_per_mwh": null,
+        "lcoe_high_usd_per_mwh": null
+      },
+      "sensitivity_rank": [
+        { "parameter": "solar_cf_pct", "metric": "solar_capacity_gw", "swing_gw": "0.5568627450980392156862745095" },
+        { "parameter": "wind_cf_pct", "metric": "wind_capacity_gw", "swing_gw": "0.2169595110771581359816653934" }
+      ],
+      "trials": 200,
+      "seed": 42
+    }
+  }
+}

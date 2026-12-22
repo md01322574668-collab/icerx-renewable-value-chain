@@ -19,7 +19,8 @@ Run the following in the repository checkout and report failures explicitly:
 ```bash
 uv sync --extra dev
 uv run ruff check src tests scripts tools
-uv run mypy src/icerx_renewable
+uv run ruff format --check src tests scripts tools
+uv run mypy src
 uv run pytest -q -m 'not live'
 npm --prefix web ci
 npm --prefix web test

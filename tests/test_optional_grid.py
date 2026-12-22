@@ -1,4 +1,5 @@
 """Test a real optimized but entirely synthetic single-bus exercise."""
+
 from decimal import Decimal
 
 import pytest
@@ -29,7 +30,10 @@ def test_real_synthetic_solver_balance_and_loss() -> None:
     assert Decimal(data["renewable_curtailment_mwh"]) >= 0
     assert Decimal(data["maximum_balance_error_mw"]) <= Decimal("0.00001")
     for hour in data["hourly"]:
-        signed = sum(Decimal(hour[k]) for k in ("solar_dispatch_mw", "wind_dispatch_mw", "backup_mw", "battery_discharge_mw"))
+        signed = sum(
+            Decimal(hour[k])
+            for k in ("solar_dispatch_mw", "wind_dispatch_mw", "backup_mw", "battery_discharge_mw")
+        )
         signed -= Decimal(hour["load_mw"]) + Decimal(hour["battery_charge_mw"])
         assert abs(signed) <= Decimal("0.00001")
         assert Decimal(0) <= Decimal(hour["battery_state_mwh"]) <= Decimal(120)
@@ -43,8 +47,12 @@ def test_real_synthetic_solver_balance_and_loss() -> None:
 
 def test_zero_storage_and_renewables() -> None:
     pytest.importorskip("pypsa")
-    inputs = SyntheticGridInputs(solar_capacity_mw=Decimal(0), wind_capacity_mw=Decimal(0),
-                                 battery_power_mw=Decimal(0), battery_energy_mwh=Decimal(0))
+    inputs = SyntheticGridInputs(
+        solar_capacity_mw=Decimal(0),
+        wind_capacity_mw=Decimal(0),
+        battery_power_mw=Decimal(0),
+        battery_energy_mwh=Decimal(0),
+    )
     data = run_synthetic_dispatch(inputs)["data"]
     assert Decimal(data["renewable_generation_mwh"]) == 0
     assert Decimal(data["battery_discharge_mwh"]) == 0

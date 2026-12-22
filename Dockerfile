@@ -6,18 +6,15 @@ COPY web/ web/
 COPY src/ src/
 RUN npm --prefix web run build:wheel
 
-FROM python:3.12-slim AS wheel
-WORKDIR /build
-COPY pyproject.toml README.md LICENSE ./
-COPY --from=frontend /build/src/ src/
-RUN python -m pip wheel --no-deps --wheel-dir /wheel .
-
 FROM python:3.12-slim
-ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
-COPY --from=wheel /wheel/ /wheel/
-RUN python -m pip install --no-cache-dir /wheel/*.whl && \
-    python -m pip install --no-cache-dir 'mcp>=2.3,<3' && \
-    rm -rf /wheel && useradd --create-home --uid 10001 researcher
+COPY --from=ghcr.io/astral-sh/uv:0.13.15 /uv /uvx /bin/
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 UV_PROJECT_ENVIRONMENT=/opt/icerx-venv
+WORKDIR /build
+COPY pyproject.toml uv.lock README.md LICENSE ./
+COPY --from=frontend /build/src/ src/
+RUN uv sync --frozen --no-dev --no-editable --extra mcp && \
+    useradd --create-home --uid 10001 researcher
+ENV PATH="/opt/icerx-venv/bin:$PATH"
 USER researcher
 WORKDIR /home/researcher
 ENV ICERX_RENEWABLE_CACHE_DIR=/home/researcher/.cache/icerx/renewable

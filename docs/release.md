@@ -1,9 +1,8 @@
 # Verification and release automation
 
-The canonical workflow definitions are installed by an authorized repository
-maintainer from the reviewed templates in `deploy/ci/`. Their scopes are
+The canonical workflow definitions live only in `.github/workflows/`. Their scopes are
 separate: verification is read-only, Pages publication grants only Pages and
-identity-token permissions, weekly data pulse grants read-only contents access,
+identity-token permissions, weekly data pulse grants read-only contents access by default (explicit manual draft review uses a separate scoped job),
 and stable release publication grants contents write only at its final job.
 
 ## Release criteria
@@ -37,8 +36,8 @@ npm --prefix web run build:wheel
 uv run --no-sync pytest -q -m 'not live'
 uv build --no-sources --out-dir dist/release-test
 rm -f dist/release-test/.gitignore
-python scripts/release_checks.py seal --tag v3.0.0 --directory dist/release-test
-python scripts/release_checks.py verify --tag v3.0.0 --directory dist/release-test
+python scripts/release_checks.py seal --tag v4.0.0 --directory dist/release-test
+python scripts/release_checks.py verify --tag v4.0.0 --directory dist/release-test
 ```
 
 Use the current project version rather than the example tag when reviewing
@@ -53,3 +52,6 @@ automatically publish normalized replacements, open a pull request, or merge
 source revisions. A maintainer independently checks applicable redistribution
 terms and reviewable changes before preparing a new reference edition. Regenerate
 and test both server and static browser assets as a single reviewed update.
+
+
+The optional manual `create_draft` input can propose normalized changes on a unique draft branch after all providers pass validation and only if observations changed. The maintainer reviews data rights, source scope and regenerated browser assets before merging. Scheduled checks never create a PR. Repository Actions must already permit draft PR creation; do not expand repository policy merely to enable this option.

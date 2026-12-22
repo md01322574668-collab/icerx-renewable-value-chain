@@ -33,6 +33,8 @@ _REGIONS = {
     "IT": r"\bitaly\b|意大利",
     "ES": r"\bspain\b|西班牙",
     "PL": r"\bpoland\b|波兰",
+    "VN": r"\bvietnam\b|越南",
+    "TW": r"\btaiwan\b|台湾",
 }
 _SCENARIO = re.compile(
     r"\b(?:scenario|simulate|simulation|datacenter|data center|data centre|BESS|storage)\b|情景|仿真|数据中心|储能",
@@ -44,10 +46,22 @@ _DOMAIN = re.compile(
 )
 
 
+def identify_regions(text: str) -> list[str]:
+    from ..adapters.ember import ISO3
+
+    result = [region for region, pattern in _REGIONS.items() if re.search(pattern, text, re.I)]
+    aliases = {**ISO3, **{code: code for code in _REGIONS}}
+    for alias, code in aliases.items():
+        # ISO codes must be uppercase to avoid interpreting the English word "in" as India.
+        if re.search(r"(?<![A-Za-z])" + re.escape(alias) + r"(?![A-Za-z])", text) and code not in result:
+            result.append(code)
+    return result
+
+
 class ResearchPlan(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    regions: list[str] = Field(max_length=1)
-    years: list[int] = Field(max_length=2)
+    regions: list[str] = Field(max_length=4)
+    years: list[int] = Field(max_length=11)
     layers: list[str]
     needs_scenario: bool
     notes: list[str]
@@ -59,10 +73,12 @@ def plan_question(question: str) -> ResearchPlan:
         raise ValueError("Research requires a nonempty question of at most 2000 characters.")
     if not _DOMAIN.search(question) and not _SCENARIO.search(question):
         raise ValueError("Question does not identify the supported renewable research domain.")
-    regions = [region for region, pattern in _REGIONS.items() if re.search(pattern, question, re.I)]
+    regions = identify_regions(question)
     years = sorted({int(x) for x in re.findall(r"(?<!\d)(19\d{2}|20\d{2}|2100)(?!\d)", question)})
-    if len(regions) > 1 or len(years) > 2 or re.search(r"\b(?:vs\.?|versus)\b|对比国家|跨国", question, re.I):
-        raise ValueError("Select one supported region and at most two explicit years.")
+    if len(regions) > 4 or len(years) > 11 or (years and years[-1] - years[0] > 10):
+        raise ValueError("Select up to four supported regions across at most ten years.")
+    if len(years) == 2 and re.search(r"\d{4}\s*[-–—至]\s*\d{4}", question):
+        years = list(range(years[0], years[-1] + 1))
     scenario = bool(_SCENARIO.search(question))
     notes = []
     if not regions:
@@ -132,16 +148,31 @@ def research(question: str, *, mode: str = "deterministic", model: Any = None) -
     from ..domain import scenarios
     from ..services.observatory import value_chain
 
-    observation = value_chain(region=plan.regions[0], source="reference", from_year=None, to_year=None)
-    evidence = observation_evidence(observation, plan.years)
-    # An explicit unavailable year is reported, not replaced with another year.
-    unavailable = sorted(set(plan.years) - {e["year"] for e in evidence})
+    evidence: list[dict[str, Any]] = []
+    unavailable_by_region: dict[str, list[int]] = {}
+    for region in plan.regions:
+        observation = value_chain(region=region, source="ember" if len(plan.regions) > 1 else "reference")
+        selected = observation_evidence(observation, plan.years)
+        if len(plan.regions) > 1:
+            # A bounded same-edition panel of key observed metrics.
+            selected = [
+                e
+                for e in selected
+                if e["metric"]
+                in {"solar.generation_twh", "wind.generation_twh", "wind_and_solar_generation_share_pct"}
+            ]
+        unavailable_by_region[region] = sorted(set(plan.years) - {e["year"] for e in selected})
+        for row in selected:
+            row["source_id"] = f"E{len(evidence) + 1}"
+            evidence.append(row)
+    unavailable = sorted({y for years in unavailable_by_region.values() for y in years})
     simulation = scenarios.simulate() if plan.needs_scenario else None
     if simulation:
         evidence.extend(_scenario_evidence(simulation, len(evidence)))
     # Bound optional selection even if underlying schema grows.
-    if len(evidence) > 24:
+    if len(evidence) > 250:
         raise ValueError("Research evidence exceeds the bounded selection contract.")
+    narrative = ""
     if evidence:
         brief = (
             model_brief(evidence, model=model)
@@ -154,6 +185,7 @@ def research(question: str, *, mode: str = "deterministic", model: Any = None) -
         )
         checked = verify_brief(brief, evidence)
         chosen = checked.model_dump()["claims"]
+        narrative = checked.narrative_summary
     else:
         chosen = []
     by_id = {e["source_id"]: e for e in evidence}
@@ -193,8 +225,10 @@ def research(question: str, *, mode: str = "deterministic", model: Any = None) -
             },
         ],
         "claims": chosen,
+        "narrative_summary": narrative,
         "evidence": evidence,
         "scenario": simulation,
         "unavailable_years": unavailable,
+        "unavailable_by_region": unavailable_by_region,
         "report": "\n\n".join(report),
     }

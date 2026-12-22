@@ -5,7 +5,7 @@ import {createServer} from 'node:http';
 import {resolve,extname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const site=resolve(fileURLToPath(new URL('../dist/',import.meta.url)));
-const screenshot=fileURLToPath(new URL('../../docs/assets/workbench-v3.png',import.meta.url));
+const screenshot=fileURLToPath(new URL('../../docs/assets/workbench-v4.png',import.meta.url));
 const frames=process.argv[2]||'/tmp/icerx-renewable-demo-frames';
 await mkdir(frames,{recursive:true});
 const server=createServer(async(req,res)=>{

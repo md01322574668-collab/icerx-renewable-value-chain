@@ -97,8 +97,7 @@ def test_deterministic_roles_citations() -> None:
     assert {x["year"] for x in result["evidence"]} == {2024, 2025}
     assert research("US solar generation in 2026")["unavailable_years"] == [2026]
     assert not research("US solar generation in 2026")["claims"]
-    with pytest.raises(ValueError):
-        research("US versus China generation")
+    assert research("US versus China generation")["plan"]["regions"] == ["US", "CN"]
 
 
 def test_scenario_hypothetical_evidence() -> None:
@@ -186,7 +185,7 @@ def test_mcp_official_stdio_client() -> None:
         # Explicit modern discovery and one actual source/claim call.
         async with Client(params, mode="2026-07-28") as session:
             assert session.protocol_version == "2026-07-28"
-            assert len((await session.list_tools()).tools) == 5
+            assert len((await session.list_tools()).tools) == 7
             assert len((await session.list_resources()).resources) == 3
             assert len((await session.list_prompts()).prompts) == 2
             result = await session.call_tool(
@@ -194,6 +193,10 @@ def test_mcp_official_stdio_client() -> None:
             )
             assert not result.is_error, result
             assert result.structured_content["data"]["observations"][0]["year"] == 2025
+            names = {item.name for item in (await session.list_tools()).tools}
+            assert {"run_sensitivity_analysis", "simulate_hourly_grid_dispatch"} <= names
+            result = await session.call_tool("run_sensitivity_analysis", {"trials": 10, "seed": 2})
+            assert not result.is_error and result.structured_content["data"]["trials"] == 10
             claim = await session.call_tool(
                 "audit_energy_claim", {"claim_text": "2025 US utility-scale solar generation was 296 TWh"}
             )
@@ -202,7 +205,7 @@ def test_mcp_official_stdio_client() -> None:
         async with stdio_client(params) as (reader, writer):
             async with ClientSession(reader, writer) as old:
                 assert (await old.initialize()).protocol_version == "2025-11-25"
-                assert len((await old.list_tools()).tools) == 5
+                assert len((await old.list_tools()).tools) == 7
 
     asyncio.run(perform())
 
@@ -237,7 +240,7 @@ def test_mcp_streamable_http_official_client_and_lifespan() -> None:
                 async with Client(transport, mode="2026-07-28") as session:
                     assert session.protocol_version == "2026-07-28"
                     tools = (await session.list_tools()).tools
-                    assert len(tools) == 5
+                    assert len(tools) == 7
                     called = await session.call_tool("simulate_ai_datacenter_supply", {"load_mw": 500.0})
                     assert not called.is_error and called.structured_content["kind"] == "scenario", called
         assert marks == ["entered", "exited"]

@@ -19,6 +19,11 @@ METRICS = {
     "wind.generation_share_pct": "%",
     "wind_and_solar_generation_share_pct": "%",
     "total_generation_twh": "TWh",
+    "wind_and_solar_generation_twh": "TWh",
+    "solar.generation_yoy_change_pct": "%",
+    "wind.generation_yoy_change_pct": "%",
+    "solar.generation_change_twh": "TWh",
+    "wind.generation_change_twh": "TWh",
 }
 UNITS = {
     "gw": ("power", "GW", Decimal(1)),
@@ -47,9 +52,17 @@ _WIDE_SCOPE = re.compile(
 )
 _UTILITY = re.compile(r"\butility[- ]scale\b|公用事业级|公用事业规模", re.I)
 _UNSUPPORTED = re.compile(
-    r"\b(?:not|never|between|at least|at most|more than|less than|over|under|forecast|projected|estimated|target|growth|increase|decrease|change|combined capacity|capacity factor|renewables total|renewable total)\b|不超过|至少|至多|超过|低于|未达到|预测|目标|增速|增长|下降|变化|容量因子|总可再生",
+    r"\b(?:not|never|between|forecast|projected|estimated|target|capacity factor|renewables total|renewable total)\b|预测|目标|容量因子|总可再生",
     re.I,
 )
+_COMPARATORS = (
+    ("at_most", re.compile(r"\b(?:at most|less than|under|no more than)\b|不超过|至多|低于", re.I)),
+    ("at_least", re.compile(r"\b(?:at least|more than|over|exceeded|exceeds)\b|至少|超过|高于", re.I)),
+    ("approx", re.compile(r"\b(?:about|approximately|around|roughly)\b|约|大约", re.I)),
+)
+_GROWTH = re.compile(r"\b(?:growth|grew|increase[ds]?|year-on-year|yoy)\b|增长|增速|同比", re.I)
+_DECLINE = re.compile(r"\b(?:decrease[ds]?|decline[ds]?|fell)\b|下降|减少", re.I)
+_ALL_SCOPE = re.compile(r"\b(?:all[- ]sectors?|all[- ]scale)\b|全口径|全行业", re.I)
 _LABELS = {
     "solar": re.compile(r"\b(?:solar|photovoltaic|pv)\b|光伏|太阳能", re.I),
     "wind": re.compile(r"\bwind\b|风电|风能", re.I),
@@ -72,7 +85,7 @@ def _normalize_region(region: str) -> str:
     )
 
 
-def _number(value: object) -> Decimal:
+def _number(value: object, *, signed: bool = False) -> Decimal:
     if isinstance(value, bool) or not isinstance(value, (int, float, str, Decimal)):
         raise ValueError("Claim quantity must be a finite nonnegative number.")
     raw = str(value)
@@ -80,7 +93,9 @@ def _number(value: object) -> Decimal:
         raise ValueError("Claim quantity must be a finite nonnegative number.")
     try:
         number = Decimal(raw)
-        if not number.is_finite() or not Decimal(0) <= number <= Decimal("1e12"):
+        if not number.is_finite() or not (Decimal("-1e12") if signed else Decimal(0)) <= number <= Decimal(
+            "1e12"
+        ):
             raise ValueError("Claim quantity outside the supported nonnegative range.")
     except InvalidOperation:
         raise ValueError("Invalid claim quantity.") from None
@@ -99,8 +114,23 @@ def _extract(text: str) -> dict[str, Any]:
     years = set(_YEAR.findall(_QUANTITY.sub("", text)))
     if len(years) != 1 or len(quantities) != 1:
         raise ValueError("Text requires exactly one distinct year and one point quantity with explicit unit.")
-    if not _US.search(text) or _OTHER_REGION.search(text):
-        raise ValueError("Text requires an explicit, unambiguous United States region.")
+    from .workflow import identify_regions
+
+    regions = identify_regions(text)
+    if len(regions) != 1:
+        raise ValueError("Text requires one explicit supported region.")
+    region = regions[0]
+    comparators = [name for name, pattern in _COMPARATORS if pattern.search(text)]
+    # "不超过" includes "超过"; the longer negative form has precedence.
+    if "不超过" in text:
+        comparators = [name for name in comparators if name != "at_least"]
+    if len(comparators) > 1:
+        raise ValueError("Ambiguous comparison operators.")
+    comparator = comparators[0] if comparators else "exact"
+    growth = bool(_GROWTH.search(text))
+    decline = bool(_DECLINE.search(text))
+    if decline and comparator in {"at_least", "at_most"}:
+        comparator = {"at_least": "at_most", "at_most": "at_least"}[comparator]
     tech = [name for name, pattern in _LABELS.items() if pattern.search(text)]
     share, generation, capacity = (
         bool(_SHARE.search(text)),
@@ -109,14 +139,22 @@ def _extract(text: str) -> dict[str, Any]:
     )
     if capacity and (share or generation):
         raise ValueError("Multiple competing claim metrics; submit one structured metric.")
-    if len(tech) == 2 and share and generation:
+    if (growth or decline) and len(tech) == 1 and not (capacity or share):
+        metric = (
+            f"{tech[0]}.generation_yoy_change_pct"
+            if quantities[0].group(2) == "%"
+            else f"{tech[0]}.generation_change_twh"
+        )
+    elif len(tech) == 2 and generation and not share:
+        metric = "wind_and_solar_generation_twh"
+    elif len(tech) == 2 and share and generation:
         metric = "wind_and_solar_generation_share_pct"
-    elif len(tech) == 1 and share and generation:
+    elif len(tech) == 1 and share:
         metric = f"{tech[0]}.generation_share_pct"
     elif len(tech) == 1 and generation and not share:
         metric = f"{tech[0]}.generation_twh"
     elif len(tech) == 1 and capacity:
-        metric = f"{tech[0]}.net_summer_capacity_gw"
+        metric = f"{tech[0]}.net_summer_capacity_gw" if region == "US" else f"{tech[0]}.capacity_gw"
     elif not tech and _TOTAL.search(text):
         metric = "total_generation_twh"
     else:
@@ -124,18 +162,24 @@ def _extract(text: str) -> dict[str, Any]:
             "Claim does not identify one supported generation, share or net-summer capacity metric."
         )
     scope = (
-        "wider or incompatible scope"
-        if _WIDE_SCOPE.search(text)
-        else SCOPE
+        SCOPE
         if _UTILITY.search(text)
+        else "all-sectors"
+        if _ALL_SCOPE.search(text)
+        else "wider or incompatible scope"
+        if _WIDE_SCOPE.search(text)
         else None
     )
+    if region != "US" and scope is None:
+        scope = "all-sectors"  # explicitly stated reference interpretation in output
     quantity = quantities[0]
     return {
-        "region": "US",
+        "region": region,
         "year": int(next(iter(years))),
         "metric": metric,
-        "value": quantity.group(1).replace(",", ""),
+        "value": ("-" if decline and not quantity.group(1).startswith("-") else "")
+        + quantity.group(1).replace(",", "").lstrip("+" if decline else " "),
+        "comparator": comparator,
         "unit": quantity.group(2),
         "scope": scope,
         "raw_quote": text[:_MAX_TEXT],
@@ -150,6 +194,7 @@ def _claim(
     unit: object,
     scope: object = None,
     raw_quote: object = None,
+    comparator: object = "exact",
 ) -> dict[str, Any]:
     if not isinstance(region, str) or not region.strip() or len(region) > 40:
         raise ValueError("Claim requires a bounded region.")
@@ -172,11 +217,14 @@ def _claim(
         "全口径",
     }:
         normalized_scope = "all-sectors"
+    if comparator not in ("exact", "approx", "at_least", "at_most"):
+        raise ValueError("Unknown comparison operator.")
     return {
         "region": _normalize_region(region),
+        "comparator": comparator,
         "year": year,
         "metric": metric,
-        "value": str(_number(value)),
+        "value": str(_number(value, signed="change" in metric)),
         "unit": unit,
         "scope": normalized_scope,
         "raw_quote": raw_quote if isinstance(raw_quote, str) else None,
@@ -209,19 +257,38 @@ def _result(
             )
         )
     lines.append("Scope-limited check; see source evidence in the result.")
-    height = 130 + 26 * len(lines)
+    fingerprint = ""
+    if evidence and evidence.get("sources"):
+        fingerprint = "; ".join(str(v.get("sha256") or "")[:12] for v in evidence["sources"])
+    if fingerprint:
+        lines.append("SHA-256: " + fingerprint)
+    if claim and actual and comparison:
+        lines.append(
+            f"Claim {comparison['normalized_value']} vs reference {actual['value']} {actual['unit']}"
+        )
+    bars = ""
+    if comparison and actual and claim:
+        left, right = abs(Decimal(comparison["normalized_value"])), abs(Decimal(actual["value"]))
+        scale = max(left, right, Decimal("0.0001"))
+        y = 116 + 26 * len(lines)
+        bars = (
+            f'<rect x="32" y="{y}" width="{float(left / scale) * 720:.2f}" height="9" fill="#c1a66d" rx="3"/>'
+            f'<rect x="32" y="{y + 15}" width="{float(right / scale) * 720:.2f}" height="9" fill="#1c9474" rx="3"/>'
+        )
+    height = 170 + 26 * len(lines)
     texts = "".join(
-        f'<text x="32" y="{110 + i * 26}" fill="#d5e5ed" font-size="15">{escape(line)}</text>'
+        f'<text x="32" y="{110 + i * 26}" fill="#24454b" font-size="15">{escape(line)}</text>'
         for i, line in enumerate(lines)
     )
     svg = (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="800" height="{height}" viewBox="0 0 800 {height}" role="img">'
-        '<title>Renewable reference audit</title><rect width="100%" height="100%" rx="12" fill="#142c35"/>'
-        '<g font-family="system-ui,sans-serif"><text x="32" y="39" font-size="17" fill="#8fd4c7">ICERX / CLAIM AUDIT</text>'
-        f'<text x="32" y="75" font-size="24" fill="#fff">{escape(verdict)}</text>{texts}</g></svg>'
+        '<title>Renewable reference audit</title><rect width="100%" height="100%" rx="12" fill="#ffffff" stroke="#d6e7e4"/>'
+        '<g font-family="system-ui,sans-serif"><text x="32" y="39" font-size="17" fill="#227969">ICERX / CLAIM AUDIT</text>'
+        f'<text x="32" y="75" font-size="24" fill="#1c5149">{escape(verdict)}</text>{texts}{bars}</g></svg>'
     )
     return {
         "verdict": verdict,
+        "status": "SUPPORTED" if verdict == "VERIFIED" else verdict,
         "claim": claim,
         "reason": reason,
         "actual": actual,
@@ -234,23 +301,40 @@ def _result(
 
 
 def _metric(row: dict[str, Any], metric: str) -> Decimal:
+    if metric == "wind_and_solar_generation_twh":
+        return _number(row["wind"]["generation_twh"]) + _number(row["solar"]["generation_twh"])
     value: Any = row
     for key in metric.split("."):
         value = value[key]
-    return _number(value)
+    return _number(value, signed="change" in metric)
 
 
 def _tolerance(value: Decimal) -> Decimal:
     return max(Decimal("0.05"), abs(value) * Decimal("0.005"))
 
 
-def audit(claim_text: str | None = None, **structured: Any) -> dict[str, Any]:
+def audit(
+    claim_text: str | None = None,
+    *,
+    extraction_mode: str = "deterministic",
+    extraction_model: Any = None,
+    **structured: Any,
+) -> dict[str, Any]:
     """Check one claim against a fixed source edition. No model or web lookup is used."""
     try:
+        if extraction_mode not in {"deterministic", "model"}:
+            raise ValueError("Unsupported extraction mode.")
         if claim_text is not None:
             if any(value is not None for value in structured.values()):
                 raise ValueError("Use text or structured fields, not both.")
-            extracted = _extract(claim_text)
+            try:
+                extracted = _extract(claim_text)
+            except ValueError:
+                if extraction_mode != "model":
+                    raise
+                from .runtime import extract_claim
+
+                extracted = extract_claim(claim_text, model=extraction_model)
         else:
             extracted = structured
         claim = _claim(**extracted)
@@ -333,7 +417,7 @@ def audit(claim_text: str | None = None, **structured: Any) -> dict[str, Any]:
             "year": claim["year"],
             "metric": metric,
         }
-        normalized = _number(claim["value"]) * multiplier
+        normalized = _number(claim["value"], signed="change" in metric) * multiplier
         tolerance = _tolerance(reference)
         difference = abs(normalized - reference)
         comparison = {
@@ -341,11 +425,30 @@ def audit(claim_text: str | None = None, **structured: Any) -> dict[str, Any]:
             "tolerance": str(tolerance),
             "absolute_difference": str(difference),
         }
-        if difference <= tolerance:
+        operator = claim["comparator"]
+        matches_comparator = (
+            reference >= normalized
+            if operator == "at_least"
+            else reference <= normalized
+            if operator == "at_most"
+            else difference <= tolerance
+        )
+        comparison["comparator"] = operator
+        if (
+            claim.get("raw_quote")
+            and difference == 0
+            and re.search(
+                r"\b(?:more than|less than|over|under|exceeded|exceeds)\b|(?<!不)超过|低于|高于",
+                claim["raw_quote"],
+                re.I,
+            )
+        ):
+            matches_comparator = False
+        if matches_comparator:
             complete = claim["scope"] == expected_scope and not ambiguous_capacity
             return _result(
                 "VERIFIED" if complete else "PARTIALLY_TRUE",
-                "Quantity matches the reference within the stated rounding tolerance."
+                "Quantity satisfies the stated comparison against the selected reference."
                 if complete
                 else "Quantity matches the reference within rounding tolerance, but the claim omits the precise scope or capacity definition.",
                 claim=claim,
@@ -363,7 +466,7 @@ def audit(claim_text: str | None = None, **structured: Any) -> dict[str, Any]:
                 continue
             if abs(normalized - candidate) <= _tolerance(candidate):
                 possible_years.append(row["year"])
-        reason = "Quantity differs from the stated-year reference beyond the stated rounding tolerance."
+        reason = "Quantity does not satisfy the stated comparison against the selected reference."
         if possible_years:
             reason += " It is numerically compatible with one or more other dates in this edition; that does not prove which year the author intended."
         if not claim["scope"] or ambiguous_capacity:

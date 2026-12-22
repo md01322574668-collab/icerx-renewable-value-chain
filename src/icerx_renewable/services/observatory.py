@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass
 from typing import Any
 
@@ -30,7 +31,7 @@ def _region(region: str) -> str:
     return code
 
 
-def _edition(region: str, source: str, *, start: int | None = None, end: int | None = None) -> Edition:
+async def _edition(region: str, source: str, *, start: int | None = None, end: int | None = None) -> Edition:
     code = _region(region)
     if source not in ("reference", "auto", "ember", "eia", "live", "offline", "eia-v2"):
         raise ValueError("Unsupported source selection")
@@ -53,7 +54,7 @@ def _edition(region: str, source: str, *, start: int | None = None, end: int | N
     if code != "US":
         raise ValueError("Selected EIA source supports only the United States")
     if source == "eia-v2":
-        rows, artifact = eia_v2.EIAV2Provider().load(start=start or 2001, end=end or 2025)
+        rows, artifact = await eia_v2.EIAV2Provider().async_load(start=start or 2001, end=end or 2025)
         return Edition(
             code,
             "United States",
@@ -66,7 +67,7 @@ def _edition(region: str, source: str, *, start: int | None = None, end: int | N
             ),
         )
     if source in ("live", "offline"):
-        rows, sources, warnings = reference.current(offline=source == "offline")
+        rows, sources, warnings = await reference.async_current(offline=source == "offline")
         return Edition(
             code,
             "United States",
@@ -142,10 +143,10 @@ def planned_capacity() -> dict[str, Any]:
     )
 
 
-def value_chain(
+async def async_value_chain(
     region: str = "US", from_year: int | None = None, to_year: int | None = None, source: str = "reference"
 ) -> dict[str, Any]:
-    ed = _edition(region, source, start=from_year, end=to_year)
+    ed = await _edition(region, source, start=from_year, end=to_year)
     rows = window(ed.rows, from_year, to_year)
     warnings = list(ed.warnings)
     if (from_year is not None and from_year < rows[0].year) or (
@@ -184,7 +185,7 @@ def value_chain(
     )
 
 
-def compare(
+async def async_compare(
     region: str = "US",
     from_year: int = 2020,
     to_year: int = 2025,
@@ -206,8 +207,8 @@ def compare(
     if cross and source not in ("auto", "reference", "ember"):
         raise ValueError("Cross-region comparison requires same-scope Ember reference, not EIA/live/cache")
     selected = "ember" if cross else source
-    first = _edition(a, selected, start=from_year, end=to_year)
-    second = _edition(b, selected, start=from_year, end=to_year) if cross else first
+    first = await _edition(a, selected, start=from_year, end=to_year)
+    second = await _edition(b, selected, start=from_year, end=to_year) if cross else first
     if first.scope != second.scope or first.sources != second.sources:
         raise ValueError("Comparison requires one physical source edition and matching scope")
     row_a, row_b = exact(first.rows, from_year), exact(second.rows, to_year)
@@ -239,3 +240,19 @@ def compare(
         sources=first.sources,
         data=data,
     )
+
+
+def value_chain(
+    region: str = "US", from_year: int | None = None, to_year: int | None = None, source: str = "reference"
+) -> dict[str, Any]:
+    return asyncio.run(async_value_chain(region, from_year, to_year, source))
+
+
+def compare(
+    region: str = "US",
+    from_year: int = 2020,
+    to_year: int = 2025,
+    compare_region: str | None = None,
+    source: str = "reference",
+) -> dict[str, Any]:
+    return asyncio.run(async_compare(region, from_year, to_year, compare_region, source))

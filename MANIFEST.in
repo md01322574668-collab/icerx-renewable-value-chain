@@ -5,12 +5,14 @@ include uv.lock Dockerfile docker-compose.yml .dockerignore AGENTS.md CLAUDE.md 
 recursive-include scripts *.py
 recursive-include tools *.py
 recursive-include tests *.py
-recursive-include web/src *.ts *.tsx *.css
+recursive-include web/src *.ts *.tsx *.css *.json
+recursive-include web/public *.txt
+include web/eslint.config.mjs web/.prettierrc.json
 recursive-include web/scripts *.mjs
 recursive-include web/test *.mjs
 include web/package.json web/package-lock.json web/index.html web/tsconfig.json web/vite.config.ts
-recursive-include docs *.md *.png *.webp *.jpg
-recursive-include deploy/ci *.yml
+recursive-include docs *.md *.png *.webp *.jpg *.json
+recursive-include .github/workflows *.yml
 prune web/node_modules
 prune web/dist
 prune web/.test-build

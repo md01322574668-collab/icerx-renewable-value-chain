@@ -2,16 +2,17 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 from decimal import Decimal
 from functools import lru_cache
 from importlib.resources import files
 from typing import Any, Literal
 
+from icerx_renewable.adapters.eia_mer import CAP_URL, GEN_URL
+from icerx_renewable.compat.reference import reference as legacy_reference
 from icerx_renewable.domain.models import Observation, SourceArtifact
-from renewable_eia import CAP_URL, GEN_URL
-from renewable_reference import reference as legacy_reference
-from renewable_service import build_service
+from icerx_renewable.services.eia_service import build_service
 
 
 @lru_cache(maxsize=1)
@@ -41,13 +42,13 @@ def reference() -> tuple[tuple[Observation, ...], tuple[SourceArtifact, ...]]:
 
 @lru_cache(maxsize=1)
 def _current_service() -> Any:
-    return build_service()  # type: ignore[no-untyped-call]
+    return build_service()
 
 
-def current(
+async def async_current(
     *, offline: bool = False
 ) -> tuple[tuple[Observation, ...], tuple[SourceArtifact, ...], list[str]]:
-    ds, delivery, record = _current_service().dataset_with_metadata(offline=offline)
+    ds, delivery, record = await _current_service().async_dataset_with_metadata(offline=offline)
     if delivery.status not in ("live", "cache-fresh", "cache-stale", "offline-cache"):
         raise ValueError("Unexpected EIA current delivery status")
     mode: Literal["live", "cache-fresh", "cache-stale", "offline-cache"] = delivery.status
@@ -74,3 +75,9 @@ def current(
         )
     )
     return rows, sources, [delivery.warning] if delivery.warning else []
+
+
+def current(
+    *, offline: bool = False
+) -> tuple[tuple[Observation, ...], tuple[SourceArtifact, ...], list[str]]:
+    return asyncio.run(async_current(offline=offline))

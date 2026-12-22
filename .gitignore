@@ -16,3 +16,6 @@ eia-annual-v1.json
 web/node_modules/
 web/dist/
 *.lock.tmp
+
+.uv-cache/
+web/.test-build/

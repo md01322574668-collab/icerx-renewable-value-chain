@@ -72,6 +72,21 @@ def sample_sensitivity(inputs: SensitivityInputs) -> dict[str, Any]:
             key: {f"p{q}": _quantile(values, D(q) / 100) for q in (5, 50, 95)} if values else None
             for key, values in samples.items()
         }
+    ranking = []
+    for label, field, low, high, metric in (
+        (
+            "solar_cf_pct",
+            "solar_cf_pct",
+            inputs.solar_cf_low_pct,
+            inputs.solar_cf_high_pct,
+            "solar_capacity_gw",
+        ),
+        ("wind_cf_pct", "wind_cf_pct", inputs.wind_cf_low_pct, inputs.wind_cf_high_pct, "wind_capacity_gw"),
+    ):
+        baseline = inputs.scenario.model_dump(mode="python")
+        values = [D(simulate(**(baseline | {field: value}))["data"][metric]) for value in (low, high)]
+        ranking.append({"parameter": label, "metric": metric, "swing_gw": abs(values[0] - values[1])})
+    ranking.sort(key=lambda row: D(str(row["swing_gw"])), reverse=True)
     return envelope(
         "scenario",
         region="HYPOTHETICAL",
@@ -84,6 +99,7 @@ def sample_sensitivity(inputs: SensitivityInputs) -> dict[str, Any]:
         data={
             "inputs": inputs.model_dump(mode="python"),
             "bands": bands,
+            "sensitivity_rank": ranking,
             "trials": inputs.trials,
             "seed": inputs.seed,
         },

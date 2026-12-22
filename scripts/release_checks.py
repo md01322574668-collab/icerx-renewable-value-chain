@@ -1,4 +1,5 @@
 """Fail-closed version and artifact checks. Release preparation only."""
+
 from __future__ import annotations
 
 import argparse
@@ -59,13 +60,21 @@ def safe_names(names: list[str]) -> None:
     for name in names:
         path = PurePosixPath(name)
         require(
-            bool(path.parts) and not path.is_absolute() and ".." not in path.parts
-            and "\\" not in name and "\0" not in name and ":" not in path.parts[0],
+            bool(path.parts)
+            and not path.is_absolute()
+            and ".." not in path.parts
+            and "\\" not in name
+            and "\0" not in name
+            and ":" not in path.parts[0],
             "Unsafe archive member",
         )
         require(
-            not any(p in {".git", ".aws", ".codex", ".venv", "node_modules"}
-                    or p == ".env" or (p.startswith(".env.") and p != ".env.example") for p in path.parts)
+            not any(
+                p in {".git", ".aws", ".codex", ".venv", "node_modules"}
+                or p == ".env"
+                or (p.startswith(".env.") and p != ".env.example")
+                for p in path.parts
+            )
             and path.suffix.lower() not in {".sqlite", ".sqlite3", ".db", ".pem", ".key", ".pfx", ".p12"},
             "Potential private state/credential in distribution",
         )
@@ -86,8 +95,10 @@ def verify_archive(tag: str, directory: Path) -> None:
         require(len(meta) == 1, "Wheel metadata missing")
         metadata(archive.read(meta[0]), tag)
         for required in (
-            "icerx_renewable/__init__.py", "icerx_renewable/assets/web_dist/index.html",
-            "icerx_renewable/assets/ember-reference.json", "icerx_renewable/assets/atb-reference.json",
+            "icerx_renewable/__init__.py",
+            "icerx_renewable/assets/web_dist/index.html",
+            "icerx_renewable/assets/ember-reference.json",
+            "icerx_renewable/assets/atb-reference.json",
             "icerx_renewable/assets/pipeline-reference.json",
             "renewable_assets/eia-reference.json",
         ):
@@ -131,8 +142,11 @@ def verify(tag: str, directory: Path) -> None:
 def github(path: str, token: str) -> dict[str, Any]:
     request = Request(
         f"https://api.github.com/repos/{REPO}/{path}",
-        headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
-                 "X-GitHub-Api-Version": "2022-11-28"},
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+        },
     )
     with urlopen(request, timeout=30) as response:
         value = json.load(response)
@@ -151,8 +165,10 @@ def remote(tag: str, commit: str, expect_release: bool = False) -> None:
     for _ in range(5):
         if target["type"] == "commit":
             break
-        require(target["type"] == "tag" and re.fullmatch("[0-9a-f]{40}", target["sha"]) is not None,
-                "Unexpected tag target")
+        require(
+            target["type"] == "tag" and re.fullmatch("[0-9a-f]{40}", target["sha"]) is not None,
+            "Unexpected tag target",
+        )
         target = github(f"git/tags/{target['sha']}", token)["object"]
     require(target["type"] == "commit" and target["sha"] == commit, "Tag differs from verified commit")
     try:
@@ -162,10 +178,14 @@ def remote(tag: str, commit: str, expect_release: bool = False) -> None:
             return
         raise
     require(expect_release, "Release exists; do not overwrite")
-    require(publication["tag_name"] == tag and not publication["draft"] and not publication["prerelease"],
-            "Expected a stable release")
-    require({a["name"] for a in publication["assets"]} == {*assets(tag), "SHA256SUMS"},
-            "Published asset set differs")
+    require(
+        publication["tag_name"] == tag and not publication["draft"] and not publication["prerelease"],
+        "Expected a stable release",
+    )
+    require(
+        {a["name"] for a in publication["assets"]} == {*assets(tag), "SHA256SUMS"},
+        "Published asset set differs",
+    )
 
 
 def main() -> None:

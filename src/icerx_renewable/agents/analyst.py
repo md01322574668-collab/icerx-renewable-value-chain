@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
@@ -21,7 +22,8 @@ class CitedBrief(BaseModel):
     """A selection of numerical claims only; unconstrained prose is deliberately absent."""
 
     model_config = ConfigDict(extra="forbid")
-    claims: list[CitedClaim] = Field(min_length=1, max_length=24)
+    claims: list[CitedClaim] = Field(min_length=1, max_length=250)
+    narrative_summary: str = Field(default="", max_length=4000)
 
 
 def observation_evidence(envelope: dict[str, Any], years: list[int]) -> list[dict[str, Any]]:
@@ -80,11 +82,33 @@ def verify_brief(brief: CitedBrief | dict[str, Any], evidence: list[dict[str, An
         if record is None or claim.source_id in seen or not exact or claim.unit != record["unit"]:
             raise ValueError("Evidence citation, numeric value, or unit failed the deterministic post-check.")
         seen.add(claim.source_id)
+    # Optional prose is constrained to separately cited quantitative evidence.
+    # A citation cannot legitimize an unrelated number. Require a matching
+    # quantity and unit for every non-year number in the sentence.
+    narrative = validated.narrative_summary
+    for sentence in re.split(r"(?<=[.!?。！？])\s+|\n+", narrative):
+        citations = re.findall(r"\[(E[1-9][0-9]{0,2})\]", sentence)
+        if any(key not in index for key in citations):
+            raise ValueError("Narrative citation failed deterministic post-check.")
+        content = re.sub(r"\[E[1-9][0-9]{0,2}\]", "", sentence)
+        nums = list(re.finditer(r"(?<![A-Za-z0-9])[-+]?\d+(?:\.\d+)?", content))
+        if nums and not citations:
+            raise ValueError("Numeric narrative lacks source citation.")
+        for match in nums:
+            number = Decimal(match.group())
+            tail = content[match.end() :].lstrip()
+            if not any(
+                (number == Decimal(str(index[c]["value"])) and tail.startswith(str(index[c]["unit"])))
+                or (index[c]["year"] is not None and number == Decimal(index[c]["year"]))
+                for c in citations
+            ):
+                raise ValueError("Narrative number or unit failed deterministic post-check.")
     return CitedBrief(
+        narrative_summary=narrative,
         claims=[
             CitedClaim(
                 source_id=c.source_id, value=index[c.source_id]["value"], unit=index[c.source_id]["unit"]
             )
             for c in validated.claims
-        ]
+        ],
     )

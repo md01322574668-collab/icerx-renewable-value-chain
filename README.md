@@ -3,7 +3,7 @@
 
 # icerx · Renewable Value Chain
 
-**Evidence-first renewable energy research, scenario modeling, and multilingual claim auditing.**
+**Evidence-first renewable energy value-chain research, wind/solar/storage scenarios, and multilingual claim auditing. 新能源产业链与可再生能源研究，支持风光储情景及多语种证据核查。**
 
 [![Verify](https://github.com/md01322574668-collab/icerx-renewable-value-chain/actions/workflows/ci.yml/badge.svg)](https://github.com/md01322574668-collab/icerx-renewable-value-chain/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/md01322574668-collab/icerx-renewable-value-chain)](https://github.com/md01322574668-collab/icerx-renewable-value-chain/releases) [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE) [![Python](https://img.shields.io/badge/Python-3.11%2B-blue)](pyproject.toml)
 
@@ -118,7 +118,7 @@ The default research and calculation tools use deterministic records and assumpt
 
 ## 中文
 
-**icerx 新能源价值链研究台**将可追溯的公开能源数据、确定性情景模型和结构化声明核查组织为同一研究工作流。项目区分装机功率（GW）、实际发电量（TWh）、发电量占比以及假设情景。
+**icerx 新能源产业链与可再生能源研究台**将可追溯的公开能源数据、确定性情景模型和结构化声明核查组织为同一研究工作流。项目区分装机功率（GW）、实际发电量（TWh）、发电量占比以及假设情景。
 
 - **观测与对比**：按国家、年份及数据口径读取参考资料、比较指标并查看来源。
 - **风光储情景沙盒**：输入假设负荷、绿电目标、容量因子及储能参数，估算年度能量需求与容量配置，不将结果解释为实际调度。
